@@ -8,6 +8,7 @@ import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LandingPage } from './pages/LandingPage';
 
 // Route-level code splitting for optimal initial page load
@@ -42,28 +43,30 @@ export const App: React.FC = () => {
 
                 <Navbar />
                 <main className="flex-grow relative z-10">
-                  <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
-                    <Routes>
-                      <Route path="/" element={<LandingPage />} />
-                      <Route path="/onboarding" element={<OnboardingPage />} />
-                      <Route path="/dashboard" element={<DashboardPage />} />
-                      <Route path="/careers" element={<CareerExplorerPage />} />
-                      <Route path="/careers/:careerId" element={<CareerDetailPage />} />
-                      <Route path="/career-comparison" element={<CareerComparisonPage />} />
-                      <Route path="/career-switch" element={<CareerSwitchPage />} />
-                      <Route path="/roadmap" element={<RoadmapPage />} />
-                      <Route path="/resources" element={<ResourcesPage />} />
-                      <Route path="/projects" element={<ProjectsPage />} />
-                      <Route path="/certifications" element={<CertificationsPage />} />
-                      <Route path="/interview-prep" element={<InterviewPrepPage />} />
-                      <Route path="/profile" element={<ProfilePage />} />
-                      <Route path="/admin" element={<AdminDashboardPage />} />
-                      <Route path="/auth/login" element={<AuthLoginPage />} />
-                      <Route path="/auth/signup" element={<AuthSignUpPage />} />
-                      <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
-                      <Route path="*" element={<NotFoundPage />} />
-                    </Routes>
-                  </Suspense>
+                  <ErrorBoundary>
+                    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
+                      <Routes>
+                        <Route path="/" element={<LandingPage />} />
+                        <Route path="/onboarding" element={<OnboardingPage />} />
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/careers" element={<CareerExplorerPage />} />
+                        <Route path="/careers/:careerId" element={<CareerDetailPage />} />
+                        <Route path="/career-comparison" element={<CareerComparisonPage />} />
+                        <Route path="/career-switch" element={<CareerSwitchPage />} />
+                        <Route path="/roadmap" element={<RoadmapPage />} />
+                        <Route path="/resources" element={<ResourcesPage />} />
+                        <Route path="/projects" element={<ProjectsPage />} />
+                        <Route path="/certifications" element={<CertificationsPage />} />
+                        <Route path="/interview-prep" element={<InterviewPrepPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/admin" element={<AdminDashboardPage />} />
+                        <Route path="/auth/login" element={<AuthLoginPage />} />
+                        <Route path="/auth/signup" element={<AuthSignUpPage />} />
+                        <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
+                        <Route path="*" element={<NotFoundPage />} />
+                      </Routes>
+                    </Suspense>
+                  </ErrorBoundary>
                 </main>
                 <Footer />
               </div>
