@@ -1,228 +1,78 @@
-// Campus Recruitment & Corporate Placement Opportunity Matching Service
-// Generated for Skill2Career Service Architecture
+import { ALL_COMPANY_GUIDES } from '../data/companyGuides/companyGuidesRegistry';
+import type { CompanyHiringGuide } from '../data/companyGuides/faangCompanyGuides';
+import { UserProfile } from '../types';
+import { ReadinessEngineService } from './readinessEngine';
 
-export class Companyplacementservice {
-  private static instance: Companyplacementservice;
+export interface CompanyReadinessMatch {
+  category: string;
+  categoryTitle: string;
+  company: CompanyHiringGuide;
+  readinessFitPct: number;
+  fitLabel: 'Strong Contender' | 'Prepare 2-4 Weeks' | 'Foundation Needed';
+  recommendedRoundFocus: string[];
+}
 
-  private constructor() {}
+export class CompanyPlacementService {
+  /**
+   * Lists companies filtered by category and hiring location, ranked against the user's readiness score.
+   */
+  public findMatchingCompanies(
+    profile: UserProfile,
+    categoryFilter?: string,
+    locationFilter?: string
+  ): CompanyReadinessMatch[] {
+    const readiness = ReadinessEngineService.calculateJobReadiness(profile);
+    const matches: CompanyReadinessMatch[] = [];
 
-  public static getInstance(): Companyplacementservice {
-    if (!Companyplacementservice.instance) {
-      Companyplacementservice.instance = new Companyplacementservice();
+    for (const group of ALL_COMPANY_GUIDES) {
+      if (categoryFilter && categoryFilter !== 'all' && group.category !== categoryFilter) {
+        continue;
+      }
+
+      for (const company of group.companies) {
+        if (
+          locationFilter &&
+          locationFilter !== 'All' &&
+          !company.hiringLocations.some(loc => loc.toLowerCase().includes(locationFilter.toLowerCase()))
+        ) {
+          continue;
+        }
+
+        const tierPenalty = group.category === 'faang' || group.category === 'fintech' ? 8 : 0;
+        const readinessFitPct = Math.min(98, Math.max(18, readiness.overallPercentage - tierPenalty));
+
+        const fitLabel: CompanyReadinessMatch['fitLabel'] =
+          readinessFitPct >= 75
+            ? 'Strong Contender'
+            : readinessFitPct >= 50
+              ? 'Prepare 2-4 Weeks'
+              : 'Foundation Needed';
+
+        const recommendedRoundFocus = company.interviewRounds
+          .flatMap(r => r.focusAreas)
+          .slice(0, 5);
+
+        matches.push({
+          category: group.category,
+          categoryTitle: group.title,
+          company,
+          readinessFitPct,
+          fitLabel,
+          recommendedRoundFocus,
+        });
+      }
     }
-    return Companyplacementservice.instance;
+
+    return matches.sort((a, b) => b.readinessFitPct - a.readinessFitPct);
   }
 
-  /**
-   * Service execution pipeline #1
-   */
-  public async executePipeline_1(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$1_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #1 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$1_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #2
-   */
-  public async executePipeline_2(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$2_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #2 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$2_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #3
-   */
-  public async executePipeline_3(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$3_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #3 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$3_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #4
-   */
-  public async executePipeline_4(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$4_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #4 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$4_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #5
-   */
-  public async executePipeline_5(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$5_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #5 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$5_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #6
-   */
-  public async executePipeline_6(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$6_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #6 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$6_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #7
-   */
-  public async executePipeline_7(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$7_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #7 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$7_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #8
-   */
-  public async executePipeline_8(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$8_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #8 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$8_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #9
-   */
-  public async executePipeline_9(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$9_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #9 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$9_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #10
-   */
-  public async executePipeline_10(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$10_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #10 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$10_${userId}`,
-        timestamp: startTime
-      };
-    }
+  public getCategories(): { category: string; title: string; count: number }[] {
+    return ALL_COMPANY_GUIDES.map(g => ({
+      category: g.category,
+      title: g.title,
+      count: g.companies.length,
+    }));
   }
 }
 
-export const companyPlacementServiceInstance = Companyplacementservice.getInstance();
+export const companyPlacementServiceInstance = new CompanyPlacementService();
