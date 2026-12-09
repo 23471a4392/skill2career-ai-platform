@@ -1,9 +1,43 @@
+import { LearningLanguage } from '../types';
+
 export function formatPercentage(val: number): string {
   return `${Math.round(val)}%`;
 }
 
 export function formatDuration(duration: string): string {
   return duration;
+}
+
+export function formatStudyHours(hours: number): string {
+  if (!Number.isFinite(hours) || hours <= 0) return '0 hrs';
+  const rounded = Math.round(hours * 10) / 10;
+  return `${rounded} ${rounded === 1 ? 'hr' : 'hrs'}`;
+}
+
+export function formatCurrencyINR(lpa: number): string {
+  if (!Number.isFinite(lpa) || lpa < 0) return '₹0 LPA';
+  return `₹${lpa.toFixed(1)} LPA`;
+}
+
+export function formatCurrencyUSD(amount: number): string {
+  if (!Number.isFinite(amount) || amount < 0) return '$0';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function getLanguageNativeLabel(lang: LearningLanguage): string {
+  const labels: Record<LearningLanguage, string> = {
+    English: 'English',
+    Telugu: 'తెలుగు (Telugu)',
+    Hindi: 'हिन्दी (Hindi)',
+    Tamil: 'தமிழ் (Tamil)',
+    Kannada: 'ಕನ್ನಡ (Kannada)',
+    All: 'All Languages',
+  };
+  return labels[lang] ?? lang;
 }
 
 export function formatTimeAgo(isoString: string): string {
