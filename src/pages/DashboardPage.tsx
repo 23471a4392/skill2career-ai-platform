@@ -6,6 +6,7 @@ import { CircularProgress } from '../components/common/CircularProgress';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { Button } from '../components/common/Button';
 import { CareerCard } from '../components/career/CareerCard';
+import { LearningVelocityWidget } from '../components/dashboard/LearningVelocityWidget';
 import { RoadmapEngineService } from '../services/roadmapEngine';
 import { 
   Compass, 
@@ -319,6 +320,9 @@ export const DashboardPage: React.FC = () => {
           </div>
         </Link>
       </div>
+
+      {/* Learning Velocity ETA, XP Rank & Dossier Export */}
+      <LearningVelocityWidget />
     </div>
   );
 };
