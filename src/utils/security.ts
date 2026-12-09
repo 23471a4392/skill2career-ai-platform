@@ -39,8 +39,12 @@ export function safeJsonParse<T>(raw: string | null, fallback: T): T {
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (parsed === null || parsed === undefined) return fallback;
-    // Prevent prototype pollution keys
-    if (typeof parsed === 'object' && ('__proto__' in parsed || 'constructor' in parsed && Object.prototype.hasOwnProperty.call(parsed, 'constructor'))) {
+    // Prevent prototype pollution keys using own-property checks
+    if (
+      typeof parsed === 'object' &&
+      (Object.prototype.hasOwnProperty.call(parsed, '__proto__') ||
+        Object.prototype.hasOwnProperty.call(parsed, 'constructor'))
+    ) {
       return fallback;
     }
     return parsed as T;
