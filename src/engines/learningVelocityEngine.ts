@@ -1,260 +1,103 @@
-// Bayesian Knowledge Tracing & Learning Velocity Estimator
-// Generated for Skill2Career Computational Architecture
+import { UserProfile } from '../types';
+import { SkillGapEngineService } from '../services/skillGapEngine';
+import { ReadinessEngineService } from '../services/readinessEngine';
 
-export interface EngineResult<T> {
-  status: 'SUCCESS' | 'WARNING' | 'ERROR';
-  data: T;
-  executionTimeMs: number;
-  metadata: Record<string, unknown>;
+export interface VelocityForecastPoint {
+  week: number;
+  projectedReadiness: number;
+  cumulativeHours: number;
 }
 
-export class Learningvelocityengine {
-  private static instance: Learningvelocityengine;
-  private cache: Map<string, unknown> = new Map();
+export interface LearningVelocityReport {
+  weeklyHoursCommitted: number;
+  effectiveWeeklyHours: number;
+  streakMultiplier: number;
+  remainingStudyHours: number;
+  estimatedWeeksToJobReady: number;
+  estimatedCompletionDate: string;
+  burnoutRisk: 'Low' | 'Moderate' | 'High';
+  paceAdvice: string;
+  forecastCurve: VelocityForecastPoint[];
+}
 
-  private constructor() {}
+export class LearningVelocityEngine {
+  /**
+   * Estimates time-to-readiness using Bayesian knowledge growth modulated by consistency streak and weekly commitment.
+   */
+  public estimateVelocity(
+    profile: UserProfile,
+    weeklyHoursCommitted: number = 12,
+    targetCareerId?: string
+  ): LearningVelocityReport {
+    const careerId = targetCareerId || profile.targetCareerId || 'data-analyst';
+    const safeWeeklyHours = Math.max(2, Math.min(60, weeklyHoursCommitted));
 
-  public static getInstance(): Learningvelocityengine {
-    if (!Learningvelocityengine.instance) {
-      Learningvelocityengine.instance = new Learningvelocityengine();
-    }
-    return Learningvelocityengine.instance;
-  }
+    const gap = SkillGapEngineService.analyzeSkillGap(profile, careerId);
+    const readiness = ReadinessEngineService.calculateJobReadiness(profile, careerId);
 
-  /**
-   * Algorithmic heuristic #1: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_1(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #2: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_2(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #3: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_3(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #4: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_4(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #5: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_5(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #6: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_6(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #7: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_7(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #8: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_8(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #9: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_9(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #10: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_10(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
+    // Remaining study hours based on missing + developing skills + project polish
+    const remainingStudyHours = gap.learnNextPriority.reduce((sum, item) => sum + item.estimatedHours, 0) +
+      Math.max(0, 2 - (profile.completedProjectIds?.length || 0)) * 18;
 
-  public clearCache(): void {
-    this.cache.clear();
+    // Consistency streak boosts retention efficiency up to +20%
+    const streakDays = Math.max(0, profile.streakDays || 0);
+    const streakMultiplier = Number((1 + Math.min(0.20, streakDays * 0.015)).toFixed(2));
+
+    // Burnout efficiency penalty above 35 hours/week
+    const fatigueFactor = safeWeeklyHours > 35 ? 0.85 : 1.0;
+    const effectiveWeeklyHours = Number((safeWeeklyHours * streakMultiplier * fatigueFactor).toFixed(1));
+
+    const targetReadiness = 85;
+    const readinessGap = Math.max(0, targetReadiness - readiness.overallPercentage);
+    const rawWeeks = remainingStudyHours > 0
+      ? Math.ceil(remainingStudyHours / Math.max(1, effectiveWeeklyHours))
+      : readinessGap > 0
+        ? Math.ceil(readinessGap / 8)
+        : 1;
+
+    const estimatedWeeksToJobReady = Math.max(1, Math.min(52, rawWeeks));
+
+    const completion = new Date();
+    completion.setDate(completion.getDate() + estimatedWeeksToJobReady * 7);
+    const estimatedCompletionDate = completion.toISOString().split('T')[0];
+
+    const burnoutRisk: LearningVelocityReport['burnoutRisk'] =
+      safeWeeklyHours >= 35 ? 'High' : safeWeeklyHours >= 22 ? 'Moderate' : 'Low';
+
+    const paceAdvice =
+      burnoutRisk === 'High'
+        ? 'Above 35 hrs/week risks retention fatigue. Aim for 18–25 focused hours with spaced review.'
+        : safeWeeklyHours < 8
+          ? 'At under 8 hrs/week, keep a daily 45-minute streak to protect memory retention.'
+          : 'Sustainable high-retention pace! Pair weekly videos with one hands-on weekend deliverable.';
+
+    const forecastCurve: VelocityForecastPoint[] = [];
+    const totalPoints = Math.min(16, estimatedWeeksToJobReady);
+    let currentReadiness = readiness.overallPercentage;
+
+    for (let w = 0; w <= totalPoints; w++) {
+      const progressRatio = totalPoints > 0 ? w / totalPoints : 1;
+      // S-curve diminishing-returns convergence toward 92%
+      const projected = Math.min(95, Math.round(currentReadiness + (Math.max(currentReadiness, 88) - currentReadiness) * (1 - Math.pow(1 - progressRatio, 1.4))));
+      forecastCurve.push({
+        week: w,
+        projectedReadiness: projected,
+        cumulativeHours: Math.round(w * safeWeeklyHours),
+      });
+    }
+
+    return {
+      weeklyHoursCommitted: safeWeeklyHours,
+      effectiveWeeklyHours,
+      streakMultiplier,
+      remainingStudyHours,
+      estimatedWeeksToJobReady,
+      estimatedCompletionDate,
+      burnoutRisk,
+      paceAdvice,
+      forecastCurve,
+    };
   }
 }
 
-export const learningVelocityEngineInstance = Learningvelocityengine.getInstance();
+export const learningVelocityEngineInstance = new LearningVelocityEngine();
