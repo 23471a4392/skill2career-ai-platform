@@ -1,260 +1,130 @@
-// Adaptive Spaced Repetition & Study Schedule Generation Engine
-// Generated for Skill2Career Computational Architecture
+import { PersonalizedRoadmap } from '../types';
 
-export interface EngineResult<T> {
-  status: 'SUCCESS' | 'WARNING' | 'ERROR';
-  data: T;
-  executionTimeMs: number;
-  metadata: Record<string, unknown>;
+export interface StudySessionBlock {
+  id: string;
+  dayOfWeek: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+  sessionType: 'Deep Focus' | 'Hands-On Practice' | 'Spaced Repetition Review';
+  topic: string;
+  durationMinutes: number;
+  weekNumber: number;
 }
 
-export class Schedulegeneratorengine {
-  private static instance: Schedulegeneratorengine;
-  private cache: Map<string, unknown> = new Map();
+export interface WeeklyStudySchedule {
+  careerTitle: string;
+  weeklyTargetHours: number;
+  studyDays: StudySessionBlock['dayOfWeek'][];
+  blocks: StudySessionBlock[];
+  totalReviewMinutes: number;
+}
 
-  private constructor() {}
+const ALL_DAYS: StudySessionBlock['dayOfWeek'][] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  public static getInstance(): Schedulegeneratorengine {
-    if (!Schedulegeneratorengine.instance) {
-      Schedulegeneratorengine.instance = new Schedulegeneratorengine();
-    }
-    return Schedulegeneratorengine.instance;
-  }
+export class ScheduleGeneratorEngine {
+  /**
+   * Generates a balanced weekly timetable with SM-2 inspired spaced repetition review blocks.
+   */
+  public generateWeeklySchedule(
+    roadmap: PersonalizedRoadmap,
+    weeklyHours: number = 10,
+    preferredDays: StudySessionBlock['dayOfWeek'][] = ['Mon', 'Tue', 'Thu', 'Fri', 'Sat']
+  ): WeeklyStudySchedule {
+    const activeDays = preferredDays.length > 0 ? preferredDays : ALL_DAYS.slice(0, 5);
+    const totalMinutes = Math.max(120, Math.min(3600, Math.round(weeklyHours * 60)));
+    const activeItems = roadmap.items.filter(item => item.status !== 'Completed');
+    const sourceItems = activeItems.length > 0 ? activeItems : roadmap.items;
 
-  /**
-   * Algorithmic heuristic #1: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_1(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
+    const blocks: StudySessionBlock[] = [];
+    if (sourceItems.length === 0) {
+      return {
+        careerTitle: roadmap.careerTitle,
+        weeklyTargetHours: weeklyHours,
+        studyDays: activeDays,
+        blocks: [],
+        totalReviewMinutes: 0,
+      };
     }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
+
+    const minutesPerDay = Math.round(totalMinutes / activeDays.length);
+    let totalReviewMinutes = 0;
+
+    activeDays.forEach((day, idx) => {
+      const item = sourceItems[idx % sourceItems.length];
+      const reviewMins = Math.max(15, Math.round(minutesPerDay * 0.2));
+      const coreMins = Math.max(30, minutesPerDay - reviewMins);
+      const isWeekend = day === 'Sat' || day === 'Sun';
+
+      blocks.push({
+        id: `blk-${day}-core-${idx}`,
+        dayOfWeek: day,
+        sessionType: isWeekend ? 'Hands-On Practice' : 'Deep Focus',
+        topic: isWeekend ? item.practiceTask : item.topicTitle,
+        durationMinutes: coreMins,
+        weekNumber: item.weekNumber,
+      });
+
+      blocks.push({
+        id: `blk-${day}-rev-${idx}`,
+        dayOfWeek: day,
+        sessionType: 'Spaced Repetition Review',
+        topic: `Active Recall: ${item.skillsCovered.slice(0, 2).join(', ') || item.topicTitle}`,
+        durationMinutes: reviewMins,
+        weekNumber: item.weekNumber,
+      });
+
+      totalReviewMinutes += reviewMins;
+    });
+
     return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #2: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_2(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #3: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_3(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #4: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_4(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #5: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_5(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #6: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_6(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #7: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_7(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #8: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_8(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #9: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_9(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #10: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_10(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
+      careerTitle: roadmap.careerTitle,
+      weeklyTargetHours: weeklyHours,
+      studyDays: activeDays,
+      blocks,
+      totalReviewMinutes,
     };
   }
 
-  public clearCache(): void {
-    this.cache.clear();
+  /**
+   * Exports a generated schedule into RFC-5545 compliant iCalendar (.ics) format.
+   */
+  public exportToICalendar(schedule: WeeklyStudySchedule, startDate: Date = new Date()): string {
+    const dayIndexMap: Record<StudySessionBlock['dayOfWeek'], number> = {
+      Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+    };
+
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Skill2Career//Adaptive Study Scheduler//EN',
+      'CALSCALE:GREGORIAN',
+    ];
+
+    schedule.blocks.forEach((block, index) => {
+      const targetDayIdx = dayIndexMap[block.dayOfWeek];
+      const date = new Date(startDate);
+      const diff = (targetDayIdx - date.getDay() + 7) % 7;
+      date.setDate(date.getDate() + diff);
+      date.setHours(19, 0, 0, 0);
+
+      const end = new Date(date.getTime() + block.durationMinutes * 60000);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${block.id}-${index}@skill2career.local`,
+        `DTSTAMP:${this.formatIcsDate(new Date())}`,
+        `DTSTART:${this.formatIcsDate(date)}`,
+        `DTEND:${this.formatIcsDate(end)}`,
+        `SUMMARY:[Skill2Career] ${block.sessionType}: ${block.topic.slice(0, 60)}`,
+        `DESCRIPTION:Target Career: ${schedule.careerTitle} (Week ${block.weekNumber})`,
+        'END:VEVENT'
+      );
+    });
+
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+
+  private formatIcsDate(d: Date): string {
+    return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
   }
 }
 
-export const scheduleGeneratorEngineInstance = Schedulegeneratorengine.getInstance();
+export const scheduleGeneratorEngineInstance = new ScheduleGeneratorEngine();
