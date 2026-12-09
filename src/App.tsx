@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { UserProfileProvider } from './context/UserProfileContext';
@@ -7,26 +7,27 @@ import { NotificationProvider } from './context/NotificationContext';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
-
-// Pages
+import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { LandingPage } from './pages/LandingPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { CareerExplorerPage } from './pages/CareerExplorerPage';
-import { CareerDetailPage } from './pages/CareerDetailPage';
-import { CareerComparisonPage } from './pages/CareerComparisonPage';
-import { CareerSwitchPage } from './pages/CareerSwitchPage';
-import { RoadmapPage } from './pages/RoadmapPage';
-import { ResourcesPage } from './pages/ResourcesPage';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { CertificationsPage } from './pages/CertificationsPage';
-import { InterviewPrepPage } from './pages/InterviewPrepPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { AuthLoginPage } from './pages/AuthLoginPage';
-import { AuthSignUpPage } from './pages/AuthSignUpPage';
-import { AuthForgotPasswordPage } from './pages/AuthForgotPasswordPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+
+// Route-level code splitting for optimal initial page load
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const CareerExplorerPage = lazy(() => import('./pages/CareerExplorerPage').then(m => ({ default: m.CareerExplorerPage })));
+const CareerDetailPage = lazy(() => import('./pages/CareerDetailPage').then(m => ({ default: m.CareerDetailPage })));
+const CareerComparisonPage = lazy(() => import('./pages/CareerComparisonPage').then(m => ({ default: m.CareerComparisonPage })));
+const CareerSwitchPage = lazy(() => import('./pages/CareerSwitchPage').then(m => ({ default: m.CareerSwitchPage })));
+const RoadmapPage = lazy(() => import('./pages/RoadmapPage').then(m => ({ default: m.RoadmapPage })));
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then(m => ({ default: m.ResourcesPage })));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
+const CertificationsPage = lazy(() => import('./pages/CertificationsPage').then(m => ({ default: m.CertificationsPage })));
+const InterviewPrepPage = lazy(() => import('./pages/InterviewPrepPage').then(m => ({ default: m.InterviewPrepPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
+const AuthLoginPage = lazy(() => import('./pages/AuthLoginPage').then(m => ({ default: m.AuthLoginPage })));
+const AuthSignUpPage = lazy(() => import('./pages/AuthSignUpPage').then(m => ({ default: m.AuthSignUpPage })));
+const AuthForgotPasswordPage = lazy(() => import('./pages/AuthForgotPasswordPage').then(m => ({ default: m.AuthForgotPasswordPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 export const App: React.FC = () => {
   return (
@@ -41,26 +42,28 @@ export const App: React.FC = () => {
 
                 <Navbar />
                 <main className="flex-grow relative z-10">
-                  <Routes>
-                    <Route path="/" element={<LandingPage />} />
-                    <Route path="/onboarding" element={<OnboardingPage />} />
-                    <Route path="/dashboard" element={<DashboardPage />} />
-                    <Route path="/careers" element={<CareerExplorerPage />} />
-                    <Route path="/careers/:careerId" element={<CareerDetailPage />} />
-                    <Route path="/career-comparison" element={<CareerComparisonPage />} />
-                    <Route path="/career-switch" element={<CareerSwitchPage />} />
-                    <Route path="/roadmap" element={<RoadmapPage />} />
-                    <Route path="/resources" element={<ResourcesPage />} />
-                    <Route path="/projects" element={<ProjectsPage />} />
-                    <Route path="/certifications" element={<CertificationsPage />} />
-                    <Route path="/interview-prep" element={<InterviewPrepPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/admin" element={<AdminDashboardPage />} />
-                    <Route path="/auth/login" element={<AuthLoginPage />} />
-                    <Route path="/auth/signup" element={<AuthSignUpPage />} />
-                    <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
+                  <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
+                    <Routes>
+                      <Route path="/" element={<LandingPage />} />
+                      <Route path="/onboarding" element={<OnboardingPage />} />
+                      <Route path="/dashboard" element={<DashboardPage />} />
+                      <Route path="/careers" element={<CareerExplorerPage />} />
+                      <Route path="/careers/:careerId" element={<CareerDetailPage />} />
+                      <Route path="/career-comparison" element={<CareerComparisonPage />} />
+                      <Route path="/career-switch" element={<CareerSwitchPage />} />
+                      <Route path="/roadmap" element={<RoadmapPage />} />
+                      <Route path="/resources" element={<ResourcesPage />} />
+                      <Route path="/projects" element={<ProjectsPage />} />
+                      <Route path="/certifications" element={<CertificationsPage />} />
+                      <Route path="/interview-prep" element={<InterviewPrepPage />} />
+                      <Route path="/profile" element={<ProfilePage />} />
+                      <Route path="/admin" element={<AdminDashboardPage />} />
+                      <Route path="/auth/login" element={<AuthLoginPage />} />
+                      <Route path="/auth/signup" element={<AuthSignUpPage />} />
+                      <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </Suspense>
                 </main>
                 <Footer />
               </div>
