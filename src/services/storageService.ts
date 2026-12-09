@@ -1,5 +1,6 @@
 import { UserProfile } from '../types';
 import { DEMO_PROFILES } from '../data/demoProfiles';
+import { safeJsonParse, sanitizeTextInput } from '../utils/security';
 
 const PROFILE_STORAGE_KEY = 'skill2career_user_profile_v1';
 const AUTH_STORAGE_KEY = 'skill2career_auth_session_v1';
@@ -9,7 +10,10 @@ export class StorageService {
     try {
       const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = safeJsonParse<UserProfile | null>(stored, null);
+        if (parsed && typeof parsed.fullName === 'string' && Array.isArray(parsed.skills)) {
+          return parsed;
+        }
       }
     } catch (e) {
       console.error('Failed to load profile', e);
@@ -20,7 +24,12 @@ export class StorageService {
 
   public static saveProfile(profile: UserProfile): void {
     try {
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      const sanitized: UserProfile = {
+        ...profile,
+        fullName: sanitizeTextInput(profile.fullName, 120),
+        bio: profile.bio ? sanitizeTextInput(profile.bio, 1000) : undefined,
+      };
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(sanitized));
     } catch (e) {
       console.error('Failed to save profile', e);
     }
@@ -45,7 +54,9 @@ export class StorageService {
   public static getAuthSession(): { isAuthenticated: boolean; email?: string; role?: string } {
     try {
       const auth = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (auth) return JSON.parse(auth);
+      if (auth) {
+        return safeJsonParse(auth, { isAuthenticated: false });
+      }
     } catch {
       // Ignore
     }
