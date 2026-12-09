@@ -89,7 +89,7 @@ export const RoadmapItemCard: React.FC<RoadmapItemCardProps> = ({ item, onToggle
                 key={res.id}
                 href={res.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="p-2.5 rounded-xl bg-slate-850 border border-slate-800 hover:border-cyan-500/40 text-left flex items-center justify-between group transition"
               >
                 <div className="min-w-0 pr-2">

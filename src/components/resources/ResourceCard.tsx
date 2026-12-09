@@ -98,7 +98,7 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
         >
           Watch Tutorial
         </Button>
-        <a href={resource.url} target="_blank" rel="noreferrer">
+        <a href={resource.url} target="_blank" rel="noopener noreferrer">
           <Button variant="outline" size="sm" className="p-2" aria-label="Open external link">
             <ExternalLink className="w-4 h-4" />
           </Button>

@@ -201,7 +201,7 @@ export const CareerDetailPage: React.FC = () => {
                   <p className="text-xs font-bold text-slate-200">{c.name}</p>
                   <p className="text-[10px] text-slate-400">{c.provider} • {c.difficulty}</p>
                 </div>
-                <a href={c.officialUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-400 hover:text-amber-300">
+                <a href={c.officialUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-amber-400 hover:text-amber-300">
                   Official Guide →
                 </a>
               </div>

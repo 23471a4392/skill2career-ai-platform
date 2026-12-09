@@ -42,9 +42,9 @@ function inspectFile(filePath) {
       ISSUES.push({ file: rel, line: lineNum, rule: 'no-eval', message: 'Direct eval() usage is prohibited' });
     }
 
-    // 4. Warn on target="_blank" without rel="noopener" (will enforce strictly after security audit)
+    // 4. Disallow target="_blank" without rel="noopener"
     if (line.includes('target="_blank"') && !line.includes('noopener') && !lines.slice(idx, idx + 4).join(' ').includes('noopener')) {
-      console.warn(`  [WARN] ${rel}:${lineNum} [react-jsx-no-target-blank] target="_blank" should include rel="noopener noreferrer"`);
+      ISSUES.push({ file: rel, line: lineNum, rule: 'react-jsx-no-target-blank', message: 'target="_blank" must include rel="noopener noreferrer"' });
     }
   });
 }
