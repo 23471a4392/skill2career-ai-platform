@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Compass, BookOpen, Layers, Award, HelpCircle, ArrowRight } from 'lucide-react';
+import { Search, Compass, BookOpen, Layers, Award, HelpCircle, ArrowRight, ClipboardCheck, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CAREERS } from '../../data/careers';
 import { LEARNING_RESOURCES } from '../../data/resources';
@@ -7,6 +7,8 @@ import { RECOMMENDED_PROJECTS } from '../../data/projects';
 import { CERTIFICATIONS } from '../../data/certifications';
 import { INTERVIEW_QUESTIONS } from '../../data/interviewQuestions';
 import { SKILL_DEFINITIONS } from '../../data/skills';
+import { MENTOR_DIRECTORY } from '../../services/mentorshipService';
+import { APP_ROUTES } from '../../constants/routes';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -19,12 +21,17 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
+    };
+    window.addEventListener('keydown', onEsc);
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       setQuery('');
     }
-  }, [isOpen]);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -36,8 +43,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
   const matchingProjects = q ? RECOMMENDED_PROJECTS.filter(p => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)).slice(0, 2) : [];
   const matchingCerts = q ? CERTIFICATIONS.filter(c => c.name.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)).slice(0, 2) : [];
   const matchingQuestions = q ? INTERVIEW_QUESTIONS.filter(i => i.question.toLowerCase().includes(q) || i.skillTopic.toLowerCase().includes(q)).slice(0, 2) : [];
+  const matchingMentors = q ? MENTOR_DIRECTORY.filter(m => m.name.toLowerCase().includes(q) || m.company.toLowerCase().includes(q) || m.skills.some(s => s.toLowerCase().includes(q))).slice(0, 2) : [];
 
-  const totalResults = matchingCareers.length + matchingSkills.length + matchingResources.length + matchingProjects.length + matchingCerts.length + matchingQuestions.length;
+  const totalResults = matchingCareers.length + matchingSkills.length + matchingResources.length + matchingProjects.length + matchingCerts.length + matchingQuestions.length + matchingMentors.length;
 
   const handleSelect = (url: string) => {
     navigate(url);
@@ -191,6 +199,31 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
                           <p className="text-xs text-slate-400">{i.skillTopic} • {i.category}</p>
                         </div>
                         <span className="text-xs text-rose-400 font-medium">Practice →</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* Mentors */}
+              {matchingMentors.length > 0 && (
+                <div>
+                  <h5 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-purple-400" /> Mentors ({matchingMentors.length})
+                  </h5>
+                  <div className="space-y-1">
+                    {matchingMentors.map(m => (
+                      <div
+                        key={m.id}
+                        onClick={() => handleSelect(APP_ROUTES.MENTORS)}
+                        className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-800/80 cursor-pointer transition group"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-slate-200 group-hover:text-purple-400 transition">{m.name} — {m.company}</p>
+                          <p className="text-xs text-slate-400">{m.role} • {m.languages.join(', ')}</p>
+                        </div>
+                        <span className="text-xs text-purple-400 font-medium flex items-center gap-1">
+                          <ClipboardCheck className="w-3.5 h-3.5" /> Book →
+                        </span>
                       </div>
                     ))}
                   </div>
