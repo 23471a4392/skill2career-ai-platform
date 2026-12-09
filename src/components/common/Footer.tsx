@@ -36,17 +36,22 @@ export const Footer: React.FC = () => {
               <li><Link to="/careers" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Career Explorer</Link></li>
               <li><Link to="/career-comparison" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Career Comparison</Link></li>
               <li><Link to="/career-switch" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Career Switch Mode</Link></li>
-              <li><Link to="/roadmap" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Learning Roadmaps</Link></li>
+              <li><Link to="/salaries" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Salary Intelligence</Link></li>
+              <li><Link to="/career-analytics" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Risk & Velocity ETA</Link></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">Resources</h5>
+            <h5 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">Learning & Practice</h5>
             <ul className="space-y-2">
+              <li><Link to="/roadmap" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Learning Roadmaps</Link></li>
+              <li><Link to="/curriculum" className="hover:text-purple-600 dark:hover:text-purple-400 transition">24-Week Curriculum</Link></li>
+              <li><Link to="/study-planner" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Study Planner & Timer</Link></li>
               <li><Link to="/resources" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Regional Video Hub</Link></li>
-              <li><Link to="/projects" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Portfolio Projects</Link></li>
-              <li><Link to="/certifications" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Certification Guides</Link></li>
-              <li><Link to="/interview-prep" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Mock Interview Center</Link></li>
+              <li><Link to="/assessments" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Skill Diagnostics</Link></li>
+              <li><Link to="/resume-analyzer" className="hover:text-purple-600 dark:hover:text-purple-400 transition">ATS Resume Analyzer</Link></li>
+              <li><Link to="/companies" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Company Playbooks</Link></li>
+              <li><Link to="/mentors" className="hover:text-purple-600 dark:hover:text-purple-400 transition">Mentorship Hub</Link></li>
             </ul>
           </div>
 
