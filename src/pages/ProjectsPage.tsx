@@ -174,14 +174,14 @@ export const ProjectsPage: React.FC = () => {
             <div className="flex items-center justify-between pt-2 border-t border-slate-800">
               <div className="flex items-center gap-2">
                 {activeProjectModal.starterGithubRepo && (
-                  <a href={activeProjectModal.starterGithubRepo} target="_blank" rel="noreferrer">
+                  <a href={activeProjectModal.starterGithubRepo} target="_blank" rel="noopener noreferrer">
                     <Button variant="secondary" size="sm" leftIcon={<Code className="w-4 h-4" />}>
                       Starter Repo
                     </Button>
                   </a>
                 )}
                 {activeProjectModal.demoUrl && (
-                  <a href={activeProjectModal.demoUrl} target="_blank" rel="noreferrer">
+                  <a href={activeProjectModal.demoUrl} target="_blank" rel="noopener noreferrer">
                     <Button variant="outline" size="sm" rightIcon={<ExternalLink className="w-4 h-4" />}>
                       Live Reference
                     </Button>

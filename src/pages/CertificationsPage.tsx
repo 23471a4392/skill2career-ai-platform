@@ -128,7 +128,7 @@ export const CertificationsPage: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="flex items-center gap-3 pt-2 border-t border-slate-800/80">
-                <a href={cert.officialUrl} target="_blank" rel="noreferrer" className="flex-1">
+                <a href={cert.officialUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
                   <Button variant="secondary" size="sm" className="w-full text-xs" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
                     Official Portal & Prep Guide
                   </Button>

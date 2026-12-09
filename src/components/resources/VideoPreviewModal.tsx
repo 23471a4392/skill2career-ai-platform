@@ -45,7 +45,7 @@ export const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
           <div className="p-12 text-center bg-slate-950 rounded-xl border border-slate-800 space-y-3">
             <p className="text-sm text-slate-300 font-semibold">{resource.title}</p>
             <p className="text-xs text-slate-400 max-w-md mx-auto">{resource.description}</p>
-            <a href={resource.url} target="_blank" rel="noreferrer">
+            <a href={resource.url} target="_blank" rel="noopener noreferrer">
               <Button variant="primary" size="sm" rightIcon={<ExternalLink className="w-4 h-4" />}>
                 Open Course on Provider Site
               </Button>
@@ -75,7 +75,7 @@ export const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
             >
               {isSaved ? 'Saved in Library ✓' : 'Save Resource'}
             </Button>
-            <a href={resource.url} target="_blank" rel="noreferrer">
+            <a href={resource.url} target="_blank" rel="noopener noreferrer">
               <Button variant="primary" size="sm" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
                 Watch on YouTube / Platform
               </Button>

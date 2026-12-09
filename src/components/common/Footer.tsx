@@ -16,13 +16,13 @@ export const Footer: React.FC = () => {
               Personalized Career Path & Learning Recommendation Platform. Bridging education, skill gaps, regional language courses, and real-world job readiness.
             </p>
             <div className="flex items-center gap-3 pt-1">
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-slate-900 dark:hover:text-white transition shadow-sm" aria-label="Open Code Portal">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-slate-900 dark:hover:text-white transition shadow-sm" aria-label="Open Code Portal">
                 <Code className="w-4 h-4" />
               </a>
-              <a href="https://skill2career.com" target="_blank" rel="noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-purple-600 transition shadow-sm" aria-label="Platform Hub">
+              <a href="https://skill2career.com" target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-purple-600 transition shadow-sm" aria-label="Platform Hub">
                 <Globe className="w-4 h-4" />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-amber-500 transition shadow-sm" aria-label="Community Network">
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="p-2 rounded-xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-amber-500 transition shadow-sm" aria-label="Community Network">
                 <Share2 className="w-4 h-4" />
               </a>
             </div>
