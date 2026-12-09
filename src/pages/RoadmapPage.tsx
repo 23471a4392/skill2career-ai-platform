@@ -2,13 +2,18 @@ import React, { useState } from 'react';
 import { useProfile } from '../context/UserProfileContext';
 import { CAREERS } from '../data/careers';
 import { RoadmapEngineService } from '../services/roadmapEngine';
+import { StudyPlannerService } from '../services/studyPlannerService';
+import { ScheduleGeneratorEngine } from '../engines/scheduleGeneratorEngine';
 import { RoadmapItemCard } from '../components/roadmap/RoadmapItemCard';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { Modal } from '../components/common/Modal';
 import { Button } from '../components/common/Button';
 import { RoadmapItem } from '../types';
-import { Map, Sparkles, CheckCircle2, Clock, Calendar, ArrowRight, Languages } from 'lucide-react';
+import { Map, Sparkles, CheckCircle2, Clock, Calendar, ArrowRight, Languages, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+const studyNotesService = new StudyPlannerService();
+const scheduleGenerator = new ScheduleGeneratorEngine();
 
 export const RoadmapPage: React.FC = () => {
   const { profile, toggleCompleteRoadmapTask } = useProfile();
@@ -30,14 +35,30 @@ export const RoadmapPage: React.FC = () => {
 
   const handleOpenNoteModal = (item: RoadmapItem) => {
     setSelectedItemForNote(item);
-    setNoteContent(item.userNotes || '');
+    const saved = studyNotesService.getNote(item.id);
+    setNoteContent(saved || item.userNotes || '');
   };
 
   const handleSaveNote = () => {
     if (selectedItemForNote) {
+      studyNotesService.saveNote(selectedItemForNote.id, noteContent);
       selectedItemForNote.userNotes = noteContent;
       setSelectedItemForNote(null);
     }
+  };
+
+  const handleExportRoadmapCalendar = () => {
+    const schedule = scheduleGenerator.generateWeeklySchedule(roadmap, 12);
+    const ics = scheduleGenerator.exportToICalendar(schedule);
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `skill2career-roadmap-${roadmap.careerId}.ics`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -105,11 +126,21 @@ export const RoadmapPage: React.FC = () => {
           ))}
         </div>
 
-        <Link to="/resources">
-          <Button variant="outline" size="sm" leftIcon={<Languages className="w-4 h-4" />}>
-            Switch Learning Resources Language ({profile.preferredLanguage})
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportRoadmapCalendar}
+            leftIcon={<Download className="w-4 h-4" />}
+          >
+            Export Calendar (.ics)
           </Button>
-        </Link>
+          <Link to="/resources">
+            <Button variant="outline" size="sm" leftIcon={<Languages className="w-4 h-4" />}>
+              Switch Learning Resources Language ({profile.preferredLanguage})
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Roadmap Items Timeline List */}
