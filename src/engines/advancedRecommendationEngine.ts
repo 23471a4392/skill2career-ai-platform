@@ -1,260 +1,123 @@
-// Advanced ML-based Recommendation Engine for Personalized Career Paths
-// Generated for Skill2Career Computational Architecture
+import { CareerMatchScore, LearningResource, UserProfile } from '../types';
+import { CareerEngineService } from '../services/careerEngine';
+import { ResourceService } from '../services/resourceService';
+import { SkillGapEngineService } from '../services/skillGapEngine';
 
-export interface EngineResult<T> {
-  status: 'SUCCESS' | 'WARNING' | 'ERROR';
-  data: T;
-  executionTimeMs: number;
-  metadata: Record<string, unknown>;
+export interface NextBestAction {
+  priority: 1 | 2 | 3;
+  type: 'Skill' | 'Project' | 'Certification' | 'Interview';
+  title: string;
+  reason: string;
+  actionUrl: string;
 }
 
-export class Advancedrecommendationengine {
-  private static instance: Advancedrecommendationengine;
-  private cache: Map<string, unknown> = new Map();
+export interface HybridRecommendationBundle {
+  diversifiedCareers: CareerMatchScore[];
+  priorityResources: LearningResource[];
+  nextBestActions: NextBestAction[];
+}
 
-  private constructor() {}
+export class AdvancedRecommendationEngine {
+  /**
+   * Produces a diversity-reranked career feed, language-tailored resources, and prioritized next actions.
+   */
+  public generateRecommendations(profile: UserProfile, limit: number = 6): HybridRecommendationBundle {
+    const rawMatches = CareerEngineService.calculateAllMatches(profile);
+    const diversifiedCareers = this.diversityRerank(rawMatches, limit);
 
-  public static getInstance(): Advancedrecommendationengine {
-    if (!Advancedrecommendationengine.instance) {
-      Advancedrecommendationengine.instance = new Advancedrecommendationengine();
-    }
-    return Advancedrecommendationengine.instance;
-  }
+    const targetId = profile.targetCareerId || diversifiedCareers[0]?.careerId || 'data-analyst';
+    const gap = SkillGapEngineService.analyzeSkillGap(profile, targetId);
 
-  /**
-   * Algorithmic heuristic #1: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_1(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
+    const prioritySkills = gap.learnNextPriority.slice(0, 3).map(p => p.skillName);
+    const seenIds = new Set<string>();
+    const priorityResources: LearningResource[] = [];
+
+    for (const skill of prioritySkills) {
+      const recs = ResourceService.getRecommendationsForSkill(skill, profile.preferredLanguage);
+      for (const r of recs) {
+        if (!seenIds.has(r.id)) {
+          seenIds.add(r.id);
+          priorityResources.push(r);
+        }
+        if (priorityResources.length >= 6) break;
       }
+      if (priorityResources.length >= 6) break;
     }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
+
+    const nextBestActions = this.deriveNextActions(profile, gap.missingSkills[0]?.name);
+
     return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #2: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_2(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #3: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_3(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #4: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_4(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #5: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_5(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #6: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_6(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #7: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_7(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #8: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_8(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #9: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_9(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #10: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_10(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
+      diversifiedCareers,
+      priorityResources,
+      nextBestActions,
     };
   }
 
-  public clearCache(): void {
-    this.cache.clear();
+  /**
+   * Applies category-diversity penalty so top results expose complementary career domains instead of duplicates.
+   */
+  private diversityRerank(matches: CareerMatchScore[], limit: number): CareerMatchScore[] {
+    const selected: CareerMatchScore[] = [];
+    const categoryCounts = new Map<string, number>();
+    const remaining = [...matches];
+
+    while (selected.length < limit && remaining.length > 0) {
+      let bestIdx = 0;
+      let bestAdjustedScore = -Infinity;
+
+      for (let i = 0; i < remaining.length; i++) {
+        const candidate = remaining[i];
+        const count = categoryCounts.get(candidate.category) || 0;
+        const adjusted = candidate.matchPercentage - count * 7;
+        if (adjusted > bestAdjustedScore) {
+          bestAdjustedScore = adjusted;
+          bestIdx = i;
+        }
+      }
+
+      const [chosen] = remaining.splice(bestIdx, 1);
+      selected.push(chosen);
+      categoryCounts.set(chosen.category, (categoryCounts.get(chosen.category) || 0) + 1);
+    }
+
+    return selected;
+  }
+
+  private deriveNextActions(profile: UserProfile, topMissingSkill?: string): NextBestAction[] {
+    const actions: NextBestAction[] = [];
+
+    if (topMissingSkill) {
+      actions.push({
+        priority: 1,
+        type: 'Skill',
+        title: `Bridge core gap: ${topMissingSkill}`,
+        reason: `Highest-weighted missing skill for your target career.`,
+        actionUrl: '/resources',
+      });
+    }
+
+    if ((profile.completedProjectIds?.length || 0) < 2) {
+      actions.push({
+        priority: 2,
+        type: 'Project',
+        title: 'Ship a verified portfolio project',
+        reason: 'Two portfolio projects unlock full project readiness points.',
+        actionUrl: '/projects',
+      });
+    }
+
+    if ((profile.completedInterviewQuestionIds?.length || 0) < 5) {
+      actions.push({
+        priority: 3,
+        type: 'Interview',
+        title: 'Complete 5 mock interview drills',
+        reason: 'Builds fluency in STAR behavioral and role-specific technical questions.',
+        actionUrl: '/interview-prep',
+      });
+    }
+
+    return actions;
   }
 }
 
-export const advancedRecommendationEngineInstance = Advancedrecommendationengine.getInstance();
+export const advancedRecommendationEngineInstance = new AdvancedRecommendationEngine();
