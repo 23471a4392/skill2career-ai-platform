@@ -1,228 +1,107 @@
-// Diagnostic Test Auto-Grading & Competency Matrix Evaluation Service
-// Generated for Skill2Career Service Architecture
+import { ALL_DIAGNOSTIC_ASSESSMENTS } from '../data/skillAssessments/assessmentRegistry';
+import type { DiagnosticAssessment } from '../data/skillAssessments/dsaSkillAssessment';
+import { SkillProficiency } from '../types';
+import { safeJsonParse } from '../utils/security';
 
-export class Assessmentevaluationservice {
-  private static instance: Assessmentevaluationservice;
+const ASSESSMENT_HISTORY_KEY = 'skill2career_assessment_history_v1';
 
-  private constructor() {}
+export interface AssessmentAttemptResult {
+  attemptId: string;
+  assessmentId: string;
+  assessmentTitle: string;
+  skillKey: string;
+  earnedWeight: number;
+  totalWeight: number;
+  percentageScore: number;
+  passed: boolean;
+  recommendedProficiency: SkillProficiency;
+  weakTopics: string[];
+  completedAt: string;
+}
 
-  public static getInstance(): Assessmentevaluationservice {
-    if (!Assessmentevaluationservice.instance) {
-      Assessmentevaluationservice.instance = new Assessmentevaluationservice();
+export class AssessmentEvaluationService {
+  /**
+   * Evaluates user answers against weighted assessment rubric and returns proficiency tier.
+   */
+  public evaluateAttempt(
+    assessmentId: string,
+    selectedAnswers: Record<string, number>
+  ): AssessmentAttemptResult {
+    const assessment: DiagnosticAssessment =
+      ALL_DIAGNOSTIC_ASSESSMENTS.find(a => a.assessmentId === assessmentId) || ALL_DIAGNOSTIC_ASSESSMENTS[0];
+
+    let earnedWeight = 0;
+    let totalWeight = 0;
+    const weakTopicSet = new Set<string>();
+
+    for (const q of assessment.questions) {
+      const weight = q.weight || 1;
+      totalWeight += weight;
+
+      const userChoice = selectedAnswers[q.questionId];
+      if (userChoice === q.correctOptionIndex) {
+        earnedWeight += weight;
+      } else {
+        weakTopicSet.add(q.relatedCurriculumTopic);
+      }
     }
-    return Assessmentevaluationservice.instance;
+
+    const percentageScore = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+    const passed = percentageScore >= assessment.passingScorePercentage;
+
+    const result: AssessmentAttemptResult = {
+      attemptId: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      assessmentId: assessment.assessmentId,
+      assessmentTitle: assessment.title,
+      skillKey: assessment.skillKey,
+      earnedWeight,
+      totalWeight,
+      percentageScore,
+      passed,
+      recommendedProficiency: this.mapScoreToProficiency(percentageScore),
+      weakTopics: Array.from(weakTopicSet),
+      completedAt: new Date().toISOString(),
+    };
+
+    this.saveAttempt(result);
+    return result;
   }
 
-  /**
-   * Service execution pipeline #1
-   */
-  public async executePipeline_1(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
+  public getHistory(): AssessmentAttemptResult[] {
     try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$1_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #1 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$1_${userId}`,
-        timestamp: startTime
-      };
+      const raw = localStorage.getItem(ASSESSMENT_HISTORY_KEY);
+      const parsed = safeJsonParse<AssessmentAttemptResult[]>(raw, []);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
   }
-  /**
-   * Service execution pipeline #2
-   */
-  public async executePipeline_2(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
+
+  public clearHistory(): void {
     try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$2_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #2 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$2_${userId}`,
-        timestamp: startTime
-      };
+      localStorage.removeItem(ASSESSMENT_HISTORY_KEY);
+    } catch {
+      // ignore
     }
   }
-  /**
-   * Service execution pipeline #3
-   */
-  public async executePipeline_3(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
+
+  private saveAttempt(result: AssessmentAttemptResult): void {
     try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$3_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #3 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$3_${userId}`,
-        timestamp: startTime
-      };
+      const existing = this.getHistory();
+      const updated = [result, ...existing].slice(0, 30);
+      localStorage.setItem(ASSESSMENT_HISTORY_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore storage quota errors
     }
   }
-  /**
-   * Service execution pipeline #4
-   */
-  public async executePipeline_4(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$4_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #4 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$4_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #5
-   */
-  public async executePipeline_5(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$5_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #5 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$5_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #6
-   */
-  public async executePipeline_6(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$6_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #6 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$6_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #7
-   */
-  public async executePipeline_7(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$7_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #7 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$7_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #8
-   */
-  public async executePipeline_8(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$8_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #8 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$8_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #9
-   */
-  public async executePipeline_9(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$9_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #9 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$9_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #10
-   */
-  public async executePipeline_10(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$10_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #10 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$10_${userId}`,
-        timestamp: startTime
-      };
-    }
+
+  private mapScoreToProficiency(score: number): SkillProficiency {
+    if (score >= 90) return 'Expert';
+    if (score >= 75) return 'Advanced';
+    if (score >= 55) return 'Intermediate';
+    if (score >= 25) return 'Beginner';
+    return 'Never Used';
   }
 }
 
-export const assessmentEvaluationServiceInstance = Assessmentevaluationservice.getInstance();
+export const assessmentEvaluationServiceInstance = new AssessmentEvaluationService();
