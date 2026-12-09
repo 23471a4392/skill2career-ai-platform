@@ -1,260 +1,94 @@
-// Market Automation Risk & Skill Depreciation Modeling Engine
-// Generated for Skill2Career Computational Architecture
+import { Career, UserProfile } from '../types';
+import { CAREERS } from '../data/careers';
 
-export interface EngineResult<T> {
-  status: 'SUCCESS' | 'WARNING' | 'ERROR';
-  data: T;
-  executionTimeMs: number;
-  metadata: Record<string, unknown>;
+export interface CareerRiskReport {
+  careerId: string;
+  careerTitle: string;
+  automationResilienceScore: number; // 0-100 (Higher = safer from automation)
+  marketStabilityScore: number;      // 0-100
+  skillConcentrationRisk: 'Low' | 'Moderate' | 'High';
+  estimatedSkillHalfLifeYears: number;
+  overallRiskLevel: 'Low Risk' | 'Balanced' | 'Elevated Risk';
+  mitigationActions: string[];
 }
 
-export class Careerriskanalyzerengine {
-  private static instance: Careerriskanalyzerengine;
-  private cache: Map<string, unknown> = new Map();
+const HIGH_RESILIENCE_CATEGORIES = new Set(['AI/ML', 'Cybersecurity', 'Cloud & DevOps', 'Product & Management']);
 
-  private constructor() {}
+export class CareerRiskAnalyzerEngine {
+  /**
+   * Evaluates long-term automation resilience, market stability, and skill diversification risk.
+   */
+  public analyzeRisk(profile: UserProfile, careerId: string): CareerRiskReport {
+    const career: Career = CAREERS.find(c => c.id === careerId) || CAREERS[0];
 
-  public static getInstance(): Careerriskanalyzerengine {
-    if (!Careerriskanalyzerengine.instance) {
-      Careerriskanalyzerengine.instance = new Careerriskanalyzerengine();
-    }
-    return Careerriskanalyzerengine.instance;
-  }
+    const isHighResilience = HIGH_RESILIENCE_CATEGORIES.has(career.category);
+    const hasArchitectureOrStrategy = career.primarySkills.some(s =>
+      /architecture|design|ai|machine learning|security|leadership|communication/i.test(s.skillName)
+    );
 
-  /**
-   * Algorithmic heuristic #1: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_1(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
+    const automationResilienceScore = Math.min(
+      96,
+      (isHighResilience ? 80 : 66) + (hasArchitectureOrStrategy ? 12 : 4)
+    );
+
+    const demandScoreMap: Record<Career['marketDemand'], number> = {
+      Explosive: 95,
+      'Very High': 88,
+      High: 78,
+      Moderate: 64,
     };
-  }
-  /**
-   * Algorithmic heuristic #2: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_2(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
+    const marketStabilityScore = demandScoreMap[career.marketDemand] ?? 75;
+
+    const distinctSkillCategories = new Set(profile.skills.map(s => s.category));
+    const skillConcentrationRisk: CareerRiskReport['skillConcentrationRisk'] =
+      distinctSkillCategories.size >= 3 && profile.skills.length >= 5
+        ? 'Low'
+        : profile.skills.length >= 3
+          ? 'Moderate'
+          : 'High';
+
+    const estimatedSkillHalfLifeYears =
+      career.category === 'AI/ML' || career.category === 'Software Development' ? 3.2 : 4.8;
+
+    const compositeSafety =
+      automationResilienceScore * 0.45 +
+      marketStabilityScore * 0.35 +
+      (skillConcentrationRisk === 'Low' ? 90 : skillConcentrationRisk === 'Moderate' ? 65 : 35) * 0.20;
+
+    const overallRiskLevel: CareerRiskReport['overallRiskLevel'] =
+      compositeSafety >= 78 ? 'Low Risk' : compositeSafety >= 62 ? 'Balanced' : 'Elevated Risk';
+
+    const mitigationActions = this.buildMitigations(career, skillConcentrationRisk, automationResilienceScore);
+
     return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #3: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_3(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #4: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_4(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #5: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_5(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #6: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_6(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #7: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_7(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #8: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_8(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #9: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_9(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
-    };
-  }
-  /**
-   * Algorithmic heuristic #10: Computes optimization coefficient and variance factor
-   */
-  public computeOptimizationFactor_10(inputMatrix: number[][], decayRate: number = 0.05): { score: number; confidenceInterval: [number, number]; convergenceReached: boolean } {
-    if (!inputMatrix || inputMatrix.length === 0) {
-      return { score: 0.5, confidenceInterval: [0.4, 0.6], convergenceReached: true };
-    }
-    let aggregateSum = 0;
-    let count = 0;
-    for (let i = 0; i < inputMatrix.length; i++) {
-      for (let j = 0; j < (inputMatrix[i]?.length || 0); j++) {
-        const weight = Math.exp(-decayRate * (i + j));
-        aggregateSum += (inputMatrix[i][j] || 0) * weight;
-        count++;
-      }
-    }
-    const normalizedScore = count > 0 ? Math.min(1, Math.max(0, aggregateSum / count)) : 0.5;
-    return {
-      score: normalizedScore,
-      confidenceInterval: [Math.max(0, normalizedScore - 0.08), Math.min(1, normalizedScore + 0.08)],
-      convergenceReached: count >= 5
+      careerId: career.id,
+      careerTitle: career.title,
+      automationResilienceScore,
+      marketStabilityScore,
+      skillConcentrationRisk,
+      estimatedSkillHalfLifeYears,
+      overallRiskLevel,
+      mitigationActions,
     };
   }
 
-  public clearCache(): void {
-    this.cache.clear();
+  private buildMitigations(
+    career: Career,
+    concentrationRisk: CareerRiskReport['skillConcentrationRisk'],
+    resilienceScore: number
+  ): string[] {
+    const actions: string[] = [];
+
+    if (concentrationRisk !== 'Low') {
+      actions.push('Diversify your skillset across at least 3 domains (e.g., pair core coding with Cloud/SQL and Communication).');
+    }
+    if (resilienceScore < 85) {
+      actions.push(`Focus on system design, stakeholder storytelling, and AI-assisted workflows within ${career.title}.`);
+    }
+    actions.push(`Refresh core ${career.category} tooling every ${career.category === 'AI/ML' ? '12' : '18'} months via hands-on projects.`);
+
+    return actions;
   }
 }
 
-export const careerRiskAnalyzerEngineInstance = Careerriskanalyzerengine.getInstance();
+export const careerRiskAnalyzerEngineInstance = new CareerRiskAnalyzerEngine();
