@@ -6,6 +6,7 @@ import { UserProfileProvider } from './context/UserProfileContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { ToastProvider } from './context/ToastContext';
 import { ToastContainer } from './components/common/ToastContainer';
+import { OfflineBanner } from './components/common/OfflineBanner';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
@@ -51,11 +52,18 @@ export const App: React.FC = () => {
             <ToastProvider>
               <Router>
                 <div className="relative flex flex-col min-h-screen dark:bg-[#090714] bg-[#f8f7fc] dark:text-slate-100 text-[#17112c] selection:bg-purple-500 selection:text-white overflow-x-hidden transition-colors duration-300">
+                  <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-purple-600 focus:text-white focus:text-xs focus:font-bold"
+                  >
+                    Skip to main content
+                  </a>
                   {/* High Clarity Ambient Background Graphics & Watermark */}
                   <BackgroundAtmosphere />
 
+                  <OfflineBanner />
                   <Navbar />
-                  <main className="flex-grow relative z-10">
+                  <main id="main-content" tabIndex={-1} className="flex-grow relative z-10 focus:outline-none">
                     <ErrorBoundary>
                       <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
                         <Routes>
