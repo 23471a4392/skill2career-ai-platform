@@ -3,8 +3,10 @@ import { INTERVIEW_QUESTIONS } from '../data/interviewQuestions';
 import { CAREERS } from '../data/careers';
 import { useProfile } from '../context/UserProfileContext';
 import { QuestionCard } from '../components/interview/QuestionCard';
+import { CodeChallengeSandbox } from '../components/practice/CodeChallengeSandbox';
 import { InterviewQuestionCategory } from '../types';
-import { HelpCircle, Search, Play, RotateCcw, Award, CheckCircle2, Clock } from 'lucide-react';
+import { HelpCircle, Search, Play, RotateCcw, Award, CheckCircle2, Clock, Terminal } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 
 export const InterviewPrepPage: React.FC = () => {
@@ -14,6 +16,7 @@ export const InterviewPrepPage: React.FC = () => {
   const [search, setSearch] = useState<string>('');
   const [isSimulatorMode, setIsSimulatorMode] = useState<boolean>(false);
   const [simulatorIndex, setSimulatorIndex] = useState<number>(0);
+  const [showCodeSandbox, setShowCodeSandbox] = useState<boolean>(false);
 
   const categories = ['All', 'Technical', 'HR & Behavioral', 'Scenario-Based', 'Aptitude & Logic', 'System Design & Architecture'];
 
@@ -53,6 +56,21 @@ export const InterviewPrepPage: React.FC = () => {
           </div>
 
           <Button
+            variant={showCodeSandbox ? 'primary' : 'outline'}
+            size="md"
+            onClick={() => setShowCodeSandbox(s => !s)}
+            leftIcon={<Terminal className="w-4 h-4" />}
+          >
+            {showCodeSandbox ? 'Hide Code Lab' : 'Code & Big-O Lab'}
+          </Button>
+
+          <Link to="/companies">
+            <Button variant="secondary" size="md">
+              Company Playbooks
+            </Button>
+          </Link>
+
+          <Button
             variant={isSimulatorMode ? 'secondary' : 'primary'}
             size="md"
             onClick={() => {
@@ -67,6 +85,8 @@ export const InterviewPrepPage: React.FC = () => {
       </div>
 
       {/* Simulator Mode View */}
+      {showCodeSandbox && <CodeChallengeSandbox />}
+
       {isSimulatorMode ? (
         <div className="max-w-3xl mx-auto p-8 rounded-3xl glass-panel border border-slate-700/80 shadow-2xl space-y-6">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
