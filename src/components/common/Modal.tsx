@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { trapFocusInContainer } from '../../utils/accessibility';
 
 interface ModalProps {
   isOpen: boolean;
@@ -21,21 +22,40 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   className
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
+      // Move initial focus inside dialog if available
+      window.requestAnimationFrame(() => {
+        const closeBtn = dialogRef.current?.querySelector<HTMLElement>('button');
+        closeBtn?.focus();
+      });
     } else {
       document.body.style.overflow = 'unset';
     }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        trapFocusInContainer(dialogRef.current, e);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
+      if (!isOpen && previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
     };
   }, [isOpen, onClose]);
 
@@ -50,7 +70,12 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || 'Modal dialog'}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200"
@@ -58,6 +83,7 @@ export const Modal: React.FC<ModalProps> = ({
       />
       {/* Modal Card */}
       <div
+        ref={dialogRef}
         className={cn(
           'relative w-full bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl z-10 overflow-hidden my-8',
           sizes[size],
@@ -72,6 +98,7 @@ export const Modal: React.FC<ModalProps> = ({
               {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
             </div>
             <button
+              type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition"
               aria-label="Close Modal"
