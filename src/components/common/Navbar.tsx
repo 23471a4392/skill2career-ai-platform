@@ -20,7 +20,16 @@ import {
   Zap,
   SplitSquareVertical,
   Repeat,
-  ChevronDown
+  ChevronDown,
+  Coins,
+  Gauge,
+  FileCheck2,
+  ClipboardCheck,
+  Building2,
+  Users,
+  Trophy,
+  Calendar,
+  BookOpenCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useProfile } from '../../context/UserProfileContext';
@@ -28,6 +37,7 @@ import { NotificationDropdown } from './NotificationDropdown';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { LANGUAGE_OPTIONS } from '../../data/resources';
 import { LearningLanguage } from '../../types';
+import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
 import { Button } from './Button';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
@@ -46,6 +56,17 @@ export const Navbar: React.FC = () => {
 
   const exploreRef = useRef<HTMLDivElement>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
+
+  useKeyboardShortcut({ key: 'k', ctrlOrMeta: true }, () => {
+    setSearchOpen(prev => !prev);
+  });
+
+  useKeyboardShortcut({ key: 'Escape', ignoreInputs: false }, () => {
+    setExploreMenuOpen(false);
+    setPracticeMenuOpen(false);
+    setUserMenuOpen(false);
+    setMobileMenuOpen(false);
+  });
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -104,8 +125,10 @@ export const Navbar: React.FC = () => {
                 <div className="relative" ref={exploreRef}>
                   <button
                     onClick={() => { setExploreMenuOpen(!exploreMenuOpen); setPracticeMenuOpen(false); }}
+                    aria-expanded={exploreMenuOpen}
+                    aria-haspopup="menu"
                     className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      ['/careers', '/career-comparison', '/career-switch'].some(p => location.pathname.startsWith(p))
+                      ['/careers', '/career-comparison', '/career-switch', '/salaries', '/career-analytics'].some(p => location.pathname.startsWith(p))
                         ? 'dark:bg-purple-500/15 bg-purple-50 dark:text-purple-300 text-purple-700 font-bold border dark:border-purple-500/30 border-purple-200'
                         : 'dark:text-slate-300 text-slate-700 dark:hover:text-white hover:text-slate-900 dark:hover:bg-slate-900 hover:bg-slate-100'
                     }`}
@@ -116,7 +139,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {exploreMenuOpen && (
-                    <div className="absolute left-0 mt-2 w-56 rounded-2xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div role="menu" className="absolute left-0 mt-2 w-60 rounded-2xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <Link
                         to="/careers"
                         onClick={() => setExploreMenuOpen(false)}
@@ -148,6 +171,28 @@ export const Navbar: React.FC = () => {
                         <div>
                           <p className="font-bold">Career Switcher</p>
                           <p className="text-[10px] text-slate-400 font-normal">Non-tech transition mode</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/salaries"
+                        onClick={() => setExploreMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50 dark:hover:text-white hover:text-slate-900"
+                      >
+                        <Coins className="w-4 h-4 text-emerald-500" />
+                        <div>
+                          <p className="font-bold">Salary Intelligence</p>
+                          <p className="text-[10px] text-slate-400 font-normal">INR/USD bands & growth</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/career-analytics"
+                        onClick={() => setExploreMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50 dark:hover:text-white hover:text-slate-900"
+                      >
+                        <Gauge className="w-4 h-4 text-purple-500" />
+                        <div>
+                          <p className="font-bold">Risk & Velocity</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Resilience & readiness ETA</p>
                         </div>
                       </Link>
                     </div>
@@ -184,8 +229,10 @@ export const Navbar: React.FC = () => {
                 <div className="relative" ref={practiceRef}>
                   <button
                     onClick={() => { setPracticeMenuOpen(!practiceMenuOpen); setExploreMenuOpen(false); }}
+                    aria-expanded={practiceMenuOpen}
+                    aria-haspopup="menu"
                     className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      ['/projects', '/certifications', '/interview-prep'].some(p => location.pathname.startsWith(p))
+                      ['/projects', '/certifications', '/interview-prep', '/assessments', '/resume-analyzer', '/companies', '/mentors', '/curriculum', '/study-planner', '/achievements'].some(p => location.pathname.startsWith(p))
                         ? 'dark:bg-purple-500/15 bg-purple-50 dark:text-purple-300 text-purple-700 font-bold border dark:border-purple-500/30 border-purple-200'
                         : 'dark:text-slate-300 text-slate-700 dark:hover:text-white hover:text-slate-900 dark:hover:bg-slate-900 hover:bg-slate-100'
                     }`}
@@ -196,11 +243,11 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {practiceMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-56 rounded-2xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div role="menu" className="absolute right-0 mt-2 w-64 rounded-2xl dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[75vh] overflow-y-auto">
                       <Link
                         to="/projects"
                         onClick={() => setPracticeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50 dark:hover:text-white hover:text-slate-900"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
                       >
                         <FolderGit2 className="w-4 h-4 text-purple-500" />
                         <div>
@@ -209,9 +256,86 @@ export const Navbar: React.FC = () => {
                         </div>
                       </Link>
                       <Link
+                        to="/assessments"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <ClipboardCheck className="w-4 h-4 text-emerald-500" />
+                        <div>
+                          <p className="font-bold">Skill Diagnostics</p>
+                          <p className="text-[10px] text-slate-400 font-normal">8 technical quiz tracks</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/resume-analyzer"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <FileCheck2 className="w-4 h-4 text-amber-500" />
+                        <div>
+                          <p className="font-bold">ATS Resume Analyzer</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Keyword & impact scoring</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/interview-prep"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <HelpCircle className="w-4 h-4 text-rose-500" />
+                        <div>
+                          <p className="font-bold">Mock Interview</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Tech & HR scenarios</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/companies"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <Building2 className="w-4 h-4 text-purple-500" />
+                        <div>
+                          <p className="font-bold">Company Playbooks</p>
+                          <p className="text-[10px] text-slate-400 font-normal">FAANG & tier-1 rounds</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/curriculum"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <BookOpenCheck className="w-4 h-4 text-teal-500" />
+                        <div>
+                          <p className="font-bold">24-Week Curriculum</p>
+                          <p className="text-[10px] text-slate-400 font-normal">15 engineering tracks</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/study-planner"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <Calendar className="w-4 h-4 text-amber-500" />
+                        <div>
+                          <p className="font-bold">Study Planner & Timer</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Pomodoro & .ics export</p>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/mentors"
+                        onClick={() => setPracticeMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
+                      >
+                        <Users className="w-4 h-4 text-purple-500" />
+                        <div>
+                          <p className="font-bold">Mentorship Hub</p>
+                          <p className="text-[10px] text-slate-400 font-normal">1:1 expert bookings</p>
+                        </div>
+                      </Link>
+                      <Link
                         to="/certifications"
                         onClick={() => setPracticeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50 dark:hover:text-white hover:text-slate-900"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
                       >
                         <Award className="w-4 h-4 text-amber-500" />
                         <div>
@@ -220,14 +344,14 @@ export const Navbar: React.FC = () => {
                         </div>
                       </Link>
                       <Link
-                        to="/interview-prep"
+                        to="/achievements"
                         onClick={() => setPracticeMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50 dark:hover:text-white hover:text-slate-900"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold dark:text-slate-300 text-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50"
                       >
-                        <HelpCircle className="w-4 h-4 text-rose-500" />
+                        <Trophy className="w-4 h-4 text-amber-500" />
                         <div>
-                          <p className="font-bold">Mock Interview</p>
-                          <p className="text-[10px] text-slate-400 font-normal">Tech & HR scenarios</p>
+                          <p className="font-bold">Achievements & XP</p>
+                          <p className="text-[10px] text-slate-400 font-normal">Badges & domain radar</p>
                         </div>
                       </Link>
                     </div>
