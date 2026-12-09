@@ -8,6 +8,7 @@ import { SkillGapVisualizer } from '../components/career/SkillGapVisualizer';
 import { WhyThisCareer } from '../components/career/WhyThisCareer';
 import { CareerProgressionTree } from '../components/career/CareerProgressionTree';
 import { Button } from '../components/common/Button';
+import { SkillDependencyGraph } from '../components/career/SkillDependencyGraph';
 import { 
   Compass, 
   Map, 
@@ -234,6 +235,9 @@ export const CareerDetailPage: React.FC = () => {
           </Link>
         </div>
       </div>
+
+      {/* Prerequisite Skill Graph */}
+      <SkillDependencyGraph requiredSkills={career.primarySkills} userSkills={profile.skills} />
 
       {/* Floating CTA to start roadmap */}
       <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
