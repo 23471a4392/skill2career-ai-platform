@@ -4,6 +4,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { UserProfileProvider } from './context/UserProfileContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { ToastProvider } from './context/ToastContext';
+import { ToastContainer } from './components/common/ToastContainer';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
@@ -36,41 +38,44 @@ export const App: React.FC = () => {
       <AuthProvider>
         <UserProfileProvider>
           <NotificationProvider>
-            <Router>
-              <div className="relative flex flex-col min-h-screen dark:bg-[#090714] bg-[#f8f7fc] dark:text-slate-100 text-[#17112c] selection:bg-purple-500 selection:text-white overflow-x-hidden transition-colors duration-300">
-                {/* High Clarity Ambient Background Graphics & Watermark */}
-                <BackgroundAtmosphere />
+            <ToastProvider>
+              <Router>
+                <div className="relative flex flex-col min-h-screen dark:bg-[#090714] bg-[#f8f7fc] dark:text-slate-100 text-[#17112c] selection:bg-purple-500 selection:text-white overflow-x-hidden transition-colors duration-300">
+                  {/* High Clarity Ambient Background Graphics & Watermark */}
+                  <BackgroundAtmosphere />
 
-                <Navbar />
-                <main className="flex-grow relative z-10">
-                  <ErrorBoundary>
-                    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
-                      <Routes>
-                        <Route path="/" element={<LandingPage />} />
-                        <Route path="/onboarding" element={<OnboardingPage />} />
-                        <Route path="/dashboard" element={<DashboardPage />} />
-                        <Route path="/careers" element={<CareerExplorerPage />} />
-                        <Route path="/careers/:careerId" element={<CareerDetailPage />} />
-                        <Route path="/career-comparison" element={<CareerComparisonPage />} />
-                        <Route path="/career-switch" element={<CareerSwitchPage />} />
-                        <Route path="/roadmap" element={<RoadmapPage />} />
-                        <Route path="/resources" element={<ResourcesPage />} />
-                        <Route path="/projects" element={<ProjectsPage />} />
-                        <Route path="/certifications" element={<CertificationsPage />} />
-                        <Route path="/interview-prep" element={<InterviewPrepPage />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/admin" element={<AdminDashboardPage />} />
-                        <Route path="/auth/login" element={<AuthLoginPage />} />
-                        <Route path="/auth/signup" element={<AuthSignUpPage />} />
-                        <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
-                        <Route path="*" element={<NotFoundPage />} />
-                      </Routes>
-                    </Suspense>
-                  </ErrorBoundary>
-                </main>
-                <Footer />
-              </div>
-            </Router>
+                  <Navbar />
+                  <main className="flex-grow relative z-10">
+                    <ErrorBoundary>
+                      <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner size="lg" label="Loading Skill2Career module..." /></div>}>
+                        <Routes>
+                          <Route path="/" element={<LandingPage />} />
+                          <Route path="/onboarding" element={<OnboardingPage />} />
+                          <Route path="/dashboard" element={<DashboardPage />} />
+                          <Route path="/careers" element={<CareerExplorerPage />} />
+                          <Route path="/careers/:careerId" element={<CareerDetailPage />} />
+                          <Route path="/career-comparison" element={<CareerComparisonPage />} />
+                          <Route path="/career-switch" element={<CareerSwitchPage />} />
+                          <Route path="/roadmap" element={<RoadmapPage />} />
+                          <Route path="/resources" element={<ResourcesPage />} />
+                          <Route path="/projects" element={<ProjectsPage />} />
+                          <Route path="/certifications" element={<CertificationsPage />} />
+                          <Route path="/interview-prep" element={<InterviewPrepPage />} />
+                          <Route path="/profile" element={<ProfilePage />} />
+                          <Route path="/admin" element={<AdminDashboardPage />} />
+                          <Route path="/auth/login" element={<AuthLoginPage />} />
+                          <Route path="/auth/signup" element={<AuthSignUpPage />} />
+                          <Route path="/auth/forgot-password" element={<AuthForgotPasswordPage />} />
+                          <Route path="*" element={<NotFoundPage />} />
+                        </Routes>
+                      </Suspense>
+                    </ErrorBoundary>
+                  </main>
+                  <Footer />
+                  <ToastContainer />
+                </div>
+              </Router>
+            </ToastProvider>
           </NotificationProvider>
         </UserProfileProvider>
       </AuthProvider>
