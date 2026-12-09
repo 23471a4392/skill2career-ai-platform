@@ -9,7 +9,7 @@ export default defineConfig({
     host: true,
   },
   build: {
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -23,7 +23,8 @@ export default defineConfig({
             return 'vendor-misc';
           }
           if (id.includes('/src/data/curriculum/')) {
-            return 'data-curriculum';
+            const file = id.split('/src/data/curriculum/')[1]?.replace('.ts', '');
+            return file ? `curriculum-${file}` : 'data-curriculum';
           }
           if (id.includes('/src/data/questionBank/')) {
             return 'data-questionbank';
