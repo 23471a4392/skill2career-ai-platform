@@ -1,228 +1,194 @@
-// Peer Learning, Mentorship Matching & Code Review Pairing Service
-// Generated for Skill2Career Service Architecture
+import { LearningLanguage, UserProfile } from '../types';
+import { safeJsonParse, sanitizeTextInput } from '../utils/security';
 
-export class Mentorshipservice {
-  private static instance: Mentorshipservice;
+const MENTOR_BOOKINGS_KEY = 'skill2career_mentor_bookings_v1';
 
-  private constructor() {}
+export interface MentorProfile {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  experienceYears: number;
+  domains: string[];
+  skills: string[];
+  languages: LearningLanguage[];
+  rating: number;
+  sessionsCompleted: number;
+  bio: string;
+  availableSlots: string[];
+}
 
-  public static getInstance(): Mentorshipservice {
-    if (!Mentorshipservice.instance) {
-      Mentorshipservice.instance = new Mentorshipservice();
-    }
-    return Mentorshipservice.instance;
+export interface MentorBooking {
+  bookingId: string;
+  mentorId: string;
+  mentorName: string;
+  slot: string;
+  topic: string;
+  createdAt: string;
+  status: 'Confirmed' | 'Cancelled';
+}
+
+export const MENTOR_DIRECTORY: MentorProfile[] = [
+  {
+    id: 'mentor-ananya',
+    name: 'Ananya Deshmukh',
+    role: 'Staff Data & Analytics Lead',
+    company: 'Flipkart',
+    experienceYears: 8,
+    domains: ['Data', 'Business & Finance'],
+    skills: ['SQL', 'Power BI', 'Python', 'Data Analytics', 'Probability & Statistics'],
+    languages: ['English', 'Telugu', 'Hindi'],
+    rating: 4.9,
+    sessionsCompleted: 214,
+    bio: 'Mentors B.Com, B.Sc, and engineering graduates transitioning into analytics and BI leadership roles.',
+    availableSlots: ['Tue 7:00 PM IST', 'Thu 8:00 PM IST', 'Sat 11:00 AM IST'],
+  },
+  {
+    id: 'mentor-rohan',
+    name: 'Rohan Kulkarni',
+    role: 'Principal Frontend Architect',
+    company: 'Atlassian',
+    experienceYears: 9,
+    domains: ['Software Development', 'UI/UX & Design'],
+    skills: ['React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Next.js'],
+    languages: ['English', 'Hindi'],
+    rating: 4.8,
+    sessionsCompleted: 185,
+    bio: 'Specializes in React architecture, frontend system design interviews, and portfolio reviews.',
+    availableSlots: ['Mon 8:30 PM IST', 'Wed 7:30 PM IST', 'Sun 10:30 AM IST'],
+  },
+  {
+    id: 'mentor-kavya',
+    name: 'Kavya Subramanian',
+    role: 'Senior Applied AI Engineer',
+    company: 'Microsoft',
+    experienceYears: 6,
+    domains: ['AI/ML', 'Data'],
+    skills: ['Python', 'Machine Learning', 'Deep Learning', 'Artificial Intelligence & Generative AI'],
+    languages: ['English', 'Tamil', 'Kannada'],
+    rating: 4.9,
+    sessionsCompleted: 142,
+    bio: 'Guides learners from foundational linear algebra and Python to production LLM & RAG systems.',
+    availableSlots: ['Wed 8:00 PM IST', 'Fri 7:00 PM IST', 'Sat 4:00 PM IST'],
+  },
+  {
+    id: 'mentor-siddharth',
+    name: 'Siddharth Reddy',
+    role: 'Lead Cloud & SRE Manager',
+    company: 'Amazon Web Services',
+    experienceYears: 10,
+    domains: ['Cloud & DevOps', 'Cybersecurity'],
+    skills: ['AWS (Amazon Web Services)', 'Docker & Containerization', 'Kubernetes (K8s)', 'Terraform (IaC)', 'Linux & Shell Scripting'],
+    languages: ['English', 'Telugu'],
+    rating: 4.9,
+    sessionsCompleted: 267,
+    bio: 'Helps freshers and IT support engineers master cloud architecture, Kubernetes, and automation.',
+    availableSlots: ['Tue 8:00 PM IST', 'Fri 8:30 PM IST', 'Sun 5:00 PM IST'],
+  },
+  {
+    id: 'mentor-meera',
+    name: 'Meera Nair',
+    role: 'Senior Product Manager',
+    company: 'Razorpay',
+    experienceYears: 7,
+    domains: ['Product & Management', 'Business & Finance'],
+    skills: ['Product Strategy', 'SQL', 'Communication Skills', 'User Research'],
+    languages: ['English', 'Kannada', 'Hindi'],
+    rating: 4.7,
+    sessionsCompleted: 118,
+    bio: 'Coaches aspiring PMs on PRD writing, product sense case studies, and metric-driven roadmapping.',
+    availableSlots: ['Thu 7:00 PM IST', 'Sat 2:00 PM IST'],
+  },
+];
+
+export class MentorshipService {
+  public getMentors(filterLanguage?: LearningLanguage, searchQuery?: string): MentorProfile[] {
+    return MENTOR_DIRECTORY.filter(m => {
+      if (filterLanguage && filterLanguage !== 'All' && !m.languages.includes(filterLanguage)) {
+        return false;
+      }
+      if (searchQuery && searchQuery.trim() !== '') {
+        const q = searchQuery.toLowerCase();
+        const match =
+          m.name.toLowerCase().includes(q) ||
+          m.role.toLowerCase().includes(q) ||
+          m.company.toLowerCase().includes(q) ||
+          m.skills.some(s => s.toLowerCase().includes(q));
+        if (!match) return false;
+      }
+      return true;
+    });
   }
 
-  /**
-   * Service execution pipeline #1
-   */
-  public async executePipeline_1(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
+  public rankMentorsForProfile(profile: UserProfile): Array<MentorProfile & { compatibilityScore: number }> {
+    const userSkillSet = new Set(profile.skills.map(s => s.name.toLowerCase()));
+
+    return MENTOR_DIRECTORY.map(mentor => {
+      let score = 50;
+      if (mentor.languages.includes(profile.preferredLanguage)) {
+        score += 20;
+      }
+      const overlappingSkills = mentor.skills.filter(s => userSkillSet.has(s.toLowerCase())).length;
+      score += Math.min(25, overlappingSkills * 8);
+      if (mentor.rating >= 4.9) score += 4;
+
+      return {
+        ...mentor,
+        compatibilityScore: Math.min(99, score),
+      };
+    }).sort((a, b) => b.compatibilityScore - a.compatibilityScore);
+  }
+
+  public bookSession(mentorId: string, slot: string, topic: string): MentorBooking {
+    const mentor = MENTOR_DIRECTORY.find(m => m.id === mentorId) || MENTOR_DIRECTORY[0];
+    const booking: MentorBooking = {
+      bookingId: `book-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      mentorId: mentor.id,
+      mentorName: mentor.name,
+      slot: sanitizeTextInput(slot, 60),
+      topic: sanitizeTextInput(topic, 200) || 'Career Roadmap & Portfolio Review',
+      createdAt: new Date().toISOString(),
+      status: 'Confirmed',
+    };
+
+    const existing = this.getBookings();
     try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$1_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #1 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$1_${userId}`,
-        timestamp: startTime
-      };
+      localStorage.setItem(MENTOR_BOOKINGS_KEY, JSON.stringify([booking, ...existing]));
+    } catch {
+      // ignore storage errors
+    }
+    return booking;
+  }
+
+  public cancelBooking(bookingId: string): MentorBooking[] {
+    const updated = this.getBookings().map(b =>
+      b.bookingId === bookingId ? { ...b, status: 'Cancelled' as const } : b
+    );
+    try {
+      localStorage.setItem(MENTOR_BOOKINGS_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    return updated;
+  }
+
+  public getBookings(): MentorBooking[] {
+    try {
+      const raw = localStorage.getItem(MENTOR_BOOKINGS_KEY);
+      const parsed = safeJsonParse<MentorBooking[]>(raw, []);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
   }
-  /**
-   * Service execution pipeline #2
-   */
-  public async executePipeline_2(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
+
+  public clearBookings(): void {
     try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$2_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #2 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$2_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #3
-   */
-  public async executePipeline_3(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$3_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #3 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$3_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #4
-   */
-  public async executePipeline_4(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$4_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #4 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$4_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #5
-   */
-  public async executePipeline_5(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$5_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #5 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$5_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #6
-   */
-  public async executePipeline_6(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$6_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #6 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$6_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #7
-   */
-  public async executePipeline_7(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$7_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #7 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$7_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #8
-   */
-  public async executePipeline_8(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$8_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #8 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$8_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #9
-   */
-  public async executePipeline_9(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$9_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #9 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$9_${userId}`,
-        timestamp: startTime
-      };
-    }
-  }
-  /**
-   * Service execution pipeline #10
-   */
-  public async executePipeline_10(userId: string, payload: Record<string, unknown>): Promise<{ success: boolean; payloadId: string; timestamp: number }> {
-    const startTime = Date.now();
-    try {
-      // Simulated resilient processing pipeline with telemetry
-      return {
-        success: true,
-        payloadId: `PL_$10_${userId}_${startTime}`,
-        timestamp: startTime
-      };
-    } catch (error) {
-      console.error(`Pipeline #10 error:`, error);
-      return {
-        success: false,
-        payloadId: `ERR_$10_${userId}`,
-        timestamp: startTime
-      };
+      localStorage.removeItem(MENTOR_BOOKINGS_KEY);
+    } catch {
+      // ignore
     }
   }
 }
 
-export const mentorshipServiceInstance = Mentorshipservice.getInstance();
+export const mentorshipServiceInstance = new MentorshipService();
