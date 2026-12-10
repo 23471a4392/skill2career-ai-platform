@@ -29,6 +29,21 @@ export default defineConfig({
           if (id.includes('/src/data/questionBank/')) {
             return 'data-questionbank';
           }
+          if (id.includes('/src/data/careerSwitchMatrix/')) {
+            return 'data-switch-matrix';
+          }
+          if (id.includes('/src/data/companyGuides/')) {
+            return 'data-company-guides';
+          }
+          if (id.includes('/src/data/portfolioProjects/')) {
+            return 'data-portfolio-projects';
+          }
+          if (id.includes('/src/data/salaryBenchmarks/')) {
+            return 'data-salary';
+          }
+          if (id.includes('/src/data/skillAssessments/')) {
+            return 'data-assessments';
+          }
           if (id.includes('/src/data/')) {
             return 'data-core';
           }
