@@ -5,7 +5,7 @@ import { useProfile } from '../context/UserProfileContext';
 import { Mail, Lock, User, AlertCircle, ArrowRight } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { BrandLogo } from '../components/common/BrandLogo';
-import { validateEmail, validatePassword } from '../utils/validation';
+import { validateEmail, validatePassword, validatePasswordStrength } from '../utils/validation';
 
 export const AuthSignUpPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
@@ -102,6 +102,26 @@ export const AuthSignUpPage: React.FC = () => {
                 className="w-full rounded-xl dark:bg-slate-800 bg-slate-50 border dark:border-slate-700 border-slate-300 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-purple-500 transition"
               />
             </div>
+            {password.length > 0 && (() => {
+              const strength = validatePasswordStrength(password);
+              const colorMap = {
+                0: 'bg-rose-500 w-1/4',
+                1: 'bg-rose-500 w-1/4',
+                2: 'bg-amber-500 w-1/2',
+                3: 'bg-cyan-500 w-3/4',
+                4: 'bg-emerald-500 w-full',
+              };
+              return (
+                <div className="mt-2 space-y-1">
+                  <div className="h-1.5 rounded-full dark:bg-slate-800 bg-slate-200 overflow-hidden">
+                    <div className={`h-full transition-all duration-300 ${colorMap[strength.score]}`} />
+                  </div>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Password Strength: <span className="font-bold text-slate-800 dark:text-slate-200">{strength.label}</span>
+                  </p>
+                </div>
+              );
+            })()}
           </div>
 
           <Button type="submit" variant="primary" size="md" className="w-full font-bold" rightIcon={<ArrowRight className="w-4 h-4" />}>
