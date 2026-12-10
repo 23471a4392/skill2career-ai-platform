@@ -278,3 +278,31 @@ html.light .opacity-\[0\.045\] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Print Stylesheet for Career Dossier & Skill Gap PDF Exports */
+@media print {
+  header,
+  footer,
+  nav,
+  button,
+  [role="status"] {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .glass-card,
+  .glass-panel {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
+}
