@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserProfile } from '../types';
 import { useProfile } from '../context/UserProfileContext';
+import { CareerEngineService } from '../services/careerEngine';
+import { safeJsonParse } from '../utils/security';
 import { OnboardingProgress } from '../components/onboarding/OnboardingProgress';
 import { StepEducation } from '../components/onboarding/StepEducation';
 import { StepSkills } from '../components/onboarding/StepSkills';
@@ -13,7 +15,9 @@ import { StepLanguage } from '../components/onboarding/StepLanguage';
 import { StepCareerGoal } from '../components/onboarding/StepCareerGoal';
 import { StepExperience } from '../components/onboarding/StepExperience';
 import { Button } from '../components/common/Button';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+
+const ONBOARDING_DRAFT_KEY = 's2c_onboarding_draft';
 
 const STEPS = [
   { title: 'Education', subtitle: 'Academic degree & level' },
@@ -29,8 +33,22 @@ const STEPS = [
 
 export const OnboardingPage: React.FC = () => {
   const { profile, updateProfile } = useProfile();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<Partial<UserProfile>>({
+
+  const savedDraft = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(ONBOARDING_DRAFT_KEY);
+      if (!raw) return null;
+      return safeJsonParse<{ step?: number; formData?: Partial<UserProfile> } | null>(raw, null);
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const [currentStep, setCurrentStep] = useState<number>(() => {
+    const step = savedDraft?.step;
+    return step && step >= 1 && step <= STEPS.length ? step : 1;
+  });
+  const [formData, setFormData] = useState<Partial<UserProfile>>(() => ({
     highestQualification: profile.highestQualification || 'B.Tech',
     degreeName: profile.degreeName || 'Computer Science & Engineering',
     graduationYear: profile.graduationYear || 2026,
@@ -41,12 +59,50 @@ export const OnboardingPage: React.FC = () => {
     preferredLanguage: profile.preferredLanguage || 'Telugu',
     careerGoal: profile.careerGoal || 'Get a job',
     experienceLevel: profile.experienceLevel || 'Student',
-  });
+    ...(savedDraft?.formData || {}),
+  }));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        ONBOARDING_DRAFT_KEY,
+        JSON.stringify({ step: currentStep, formData })
+      );
+    } catch {
+      // Ignore quota issues in private browsing contexts
+    }
+  }, [currentStep, formData]);
+
+  const topMatchPreview = useMemo(() => {
+    const previewProfile: UserProfile = { ...profile, ...formData };
+    return CareerEngineService.calculateAllMatches(previewProfile).slice(0, 3);
+  }, [profile, formData]);
 
   const navigate = useNavigate();
 
   const handleUpdate = (updates: Partial<UserProfile>) => {
     setFormData(prev => ({ ...prev, ...updates }));
+  };
+
+  const handleResetDraft = () => {
+    try {
+      localStorage.removeItem(ONBOARDING_DRAFT_KEY);
+    } catch {
+      // ignore
+    }
+    setCurrentStep(1);
+    setFormData({
+      highestQualification: profile.highestQualification || 'B.Tech',
+      degreeName: profile.degreeName || 'Computer Science & Engineering',
+      graduationYear: profile.graduationYear || 2026,
+      skills: profile.skills || [],
+      interests: profile.interests || ['Data Analytics & Insights'],
+      strengths: profile.strengths || ['Analytical & Logical Reasoning'],
+      careerPreferences: profile.careerPreferences || ['Remote Work Friendly'],
+      preferredLanguage: profile.preferredLanguage || 'Telugu',
+      careerGoal: profile.careerGoal || 'Get a job',
+      experienceLevel: profile.experienceLevel || 'Student',
+    });
   };
 
   const handleNext = () => {
@@ -55,9 +111,15 @@ export const OnboardingPage: React.FC = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       // Finalize Onboarding
+      try {
+        localStorage.removeItem(ONBOARDING_DRAFT_KEY);
+      } catch {
+        // ignore
+      }
       updateProfile({
         ...formData,
-        onboardingCompleted: true
+        onboardingCompleted: true,
+        targetCareerId: topMatchPreview[0]?.careerId || profile.targetCareerId,
       });
       navigate('/dashboard');
     }
@@ -92,17 +154,50 @@ export const OnboardingPage: React.FC = () => {
         {currentStep === 8 && <StepCareerGoal formData={formData} onChange={handleUpdate} />}
         {currentStep === 9 && <StepExperience formData={formData} onChange={handleUpdate} />}
 
+        {currentStep === 9 && topMatchPreview.length > 0 && (
+          <div className="p-4 rounded-2xl bg-slate-900/70 border border-emerald-500/30 space-y-3" aria-label="Top career match preview">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                Live Compatibility Preview (Top 3 Matches)
+              </span>
+              <span className="text-[11px] text-slate-400">Auto-saved draft</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {topMatchPreview.map((match, idx) => (
+                <div key={match.careerId} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-bold text-slate-400">#{idx + 1} Fit</span>
+                    <span className="text-xs font-black text-emerald-400">{match.matchPercentage}%</span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-100 truncate">{match.careerTitle}</p>
+                  <p className="text-[10px] text-slate-400">Readiness: {match.readinessPercentage}%</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Step Navigation Controls */}
-        <div className="flex items-center justify-between pt-6 border-t border-slate-800">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={handleBack}
-            disabled={currentStep === 1}
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
-          >
-            Back
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-slate-800">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleBack}
+              disabled={currentStep === 1}
+              leftIcon={<ArrowLeft className="w-4 h-4" />}
+            >
+              Back
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleResetDraft}
+              leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+            >
+              Reset Draft
+            </Button>
+          </div>
 
           <Button
             variant="primary"
