@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { RECOMMENDED_PROJECTS } from '../data/projects';
+import { ALL_PORTFOLIO_COLLECTIONS } from '../data/portfolioProjects/portfolioProjectsRegistry';
 import { CAREERS } from '../data/careers';
 import { useProfile } from '../context/UserProfileContext';
 import { RecommendedProject } from '../types';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { Modal } from '../components/common/Modal';
 import { Button } from '../components/common/Button';
-import { FolderGit2, Search, Filter, CheckCircle2, Clock, Star, ExternalLink, Code } from 'lucide-react';
+import { Tabs } from '../components/common/Tabs';
+import { FolderGit2, Search, Filter, CheckCircle2, Clock, Star, ExternalLink, Code, Database } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
 
 export const ProjectsPage: React.FC = () => {
   const { profile, toggleCompleteProject } = useProfile();
+  const [viewMode, setViewMode] = useState<string>('career');
   const [selectedCareer, setSelectedCareer] = useState<string>(profile.targetCareerId || 'All');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('All');
   const [search, setSearch] = useState<string>('');
@@ -51,7 +54,45 @@ export const ProjectsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Bar */}
+      <Tabs
+        tabs={[
+          { id: 'career', label: 'Career Capstones', badge: RECOMMENDED_PROJECTS.length },
+          { id: 'blueprints', label: 'Enterprise Architecture Specs', badge: ALL_PORTFOLIO_COLLECTIONS.reduce((s, c) => s + c.projects.length, 0) },
+        ]}
+        activeTabId={viewMode}
+        onChange={setViewMode}
+      />
+
+      {viewMode === 'blueprints' ? (
+        <div className="space-y-6">
+          {ALL_PORTFOLIO_COLLECTIONS.map(col => (
+            <div key={col.collectionId} className="p-6 rounded-3xl glass-card border border-slate-800 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-100">{col.title}</h2>
+                <span className="text-xs font-bold text-purple-400 uppercase">{col.domain}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {col.projects.slice(0, 6).map(spec => (
+                  <div key={spec.projectId} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-bold text-amber-400">{spec.difficulty}</span>
+                      <span className="text-slate-400">{spec.estimatedHours}h</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-slate-100">{spec.title}</h3>
+                    <p className="text-xs text-slate-400">{spec.tagline}</p>
+                    <p className="text-[11px] text-slate-500 flex items-start gap-1.5 pt-1">
+                      <Database className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-0.5" />
+                      <span>{spec.databaseSchemaOverview}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* Filter Bar */}
       <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="relative">
@@ -118,6 +159,8 @@ export const ProjectsPage: React.FC = () => {
             />
           ))}
         </div>
+      )}
+        </>
       )}
 
       {/* Project Details Guide Modal */}
