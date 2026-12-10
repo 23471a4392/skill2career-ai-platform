@@ -10,7 +10,8 @@ import {
   Send, 
   Award, 
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  Download
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -32,6 +33,23 @@ export const AdminDashboardPage: React.FC = () => {
     }
     return true;
   });
+
+  const handleExportCohortCsv = () => {
+    const header = 'ID,Name,Email,Qualification,TargetCareer,ReadinessPct,Language';
+    const rows = filteredUsers.map(u =>
+      `"${u.id}","${u.name}","${u.email}","${u.qualification}","${u.targetCareer}",${u.readiness},"${u.language}"`
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'skill2career-cohort-export.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const handleSendBroadcast = () => {
     if (!broadcastTitle || !broadcastMessage) return;
@@ -59,14 +77,24 @@ export const AdminDashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => setBroadcastOpen(true)}
-          leftIcon={<Send className="w-4 h-4" />}
-        >
-          Broadcast Platform Notification
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="secondary"
+            size="md"
+            onClick={handleExportCohortCsv}
+            leftIcon={<Download className="w-4 h-4" />}
+          >
+            Export Cohort CSV
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => setBroadcastOpen(true)}
+            leftIcon={<Send className="w-4 h-4" />}
+          >
+            Broadcast Platform Notification
+          </Button>
+        </div>
       </div>
 
       {/* KPI Stat Cards Grid */}
