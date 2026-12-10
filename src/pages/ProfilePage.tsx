@@ -4,7 +4,11 @@ import { UserProfile, EducationalQualification, LearningLanguage, CareerGoal, Ex
 import { DEGREE_OPTIONS } from '../data/degrees';
 import { LANGUAGE_OPTIONS } from '../data/resources';
 import { SKILL_DEFINITIONS } from '../data/skills';
+import { ReportExportService } from '../services/reportExportService';
 import { Button } from '../components/common/Button';
+import { ProgressBar } from '../components/common/ProgressBar';
+
+const profileReportExporter = new ReportExportService();
 import { 
   UserCircle, 
   Save, 
@@ -19,11 +23,40 @@ import {
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
-  const { profile, updateProfile, exportProfile, resetProfileToDemo } = useProfile();
+  const { profile, careerMatches, currentSkillGap, jobReadiness, updateProfile, exportProfile, resetProfileToDemo } = useProfile();
   const [formData, setFormData] = useState<UserProfile>(profile);
   const [newSkillName, setNewSkillName] = useState('');
   const [newSkillProf, setNewSkillProf] = useState<SkillProficiency>('Beginner');
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const completenessScore = Math.min(
+    100,
+    (formData.fullName?.trim() ? 20 : 0) +
+      (formData.degreeName?.trim() ? 20 : 0) +
+      (formData.skills.length >= 4 ? 25 : formData.skills.length * 6) +
+      (formData.interests.length >= 2 ? 15 : 0) +
+      (formData.targetCareerId ? 20 : 0)
+  );
+
+  const handleExportHtmlReport = () => {
+    const targetMatch = careerMatches.find(m => m.careerId === (profile.targetCareerId || careerMatches[0]?.careerId)) || careerMatches[0];
+    if (!targetMatch) return;
+    const html = profileReportExporter.generateHtmlReport({
+      profile,
+      targetCareer: targetMatch,
+      skillGap: currentSkillGap,
+      readiness: jobReadiness,
+    });
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `skill2career-report-${profile.fullName.toLowerCase().replace(/\s+/g, '-')}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +94,15 @@ export const ProfilePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportHtmlReport}
+            leftIcon={<Download className="w-4 h-4" />}
+          >
+            Export HTML Report
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -71,6 +112,14 @@ export const ProfilePage: React.FC = () => {
             Export Profile JSON
           </Button>
         </div>
+      </div>
+
+      <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-2">
+        <div className="flex justify-between text-xs font-bold text-slate-300">
+          <span>Profile Completeness</span>
+          <span className="text-emerald-400">{completenessScore}%</span>
+        </div>
+        <ProgressBar value={completenessScore} size="sm" color="emerald" />
       </div>
 
       {saveSuccess && (
