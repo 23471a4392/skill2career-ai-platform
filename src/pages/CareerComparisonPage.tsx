@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CAREERS } from '../data/careers';
 import { useProfile } from '../context/UserProfileContext';
 import { CareerEngineService } from '../services/careerEngine';
-import { SplitSquareVertical, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { SplitSquareVertical, CheckCircle2, XCircle, ArrowRight, Download } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Link } from 'react-router-dom';
 
@@ -26,17 +26,53 @@ export const CareerComparisonPage: React.FC = () => {
     { career: c3, match: m3, setter: setCareerId3, selectedId: careerId3 }
   ];
 
+  const handleExportCsv = () => {
+    const csvCell = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
+    const headers = ['Career', 'Category', 'Match %', 'Readiness %', 'Difficulty', 'India Salary', 'Global Salary', 'Matched Skills'];
+    const rows = comparedCareers.map(({ career, match }) => [
+      csvCell(career.title),
+      csvCell(career.category),
+      csvCell(match.matchPercentage),
+      csvCell(match.readinessPercentage),
+      csvCell(career.difficulty),
+      csvCell(career.averageSalaryIndia),
+      csvCell(career.averageSalaryUS),
+      csvCell(`${match.matchedSkillsCount}/${match.totalRequiredSkillsCount}`),
+    ].join(','));
+
+    const csvContent = [headers.map(csvCell).join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'skill2career-comparison-matrix.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <SplitSquareVertical className="w-5 h-5 text-emerald-400" />
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-100">Career Comparison Matrix</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <SplitSquareVertical className="w-5 h-5 text-emerald-400" />
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-100">Career Comparison Matrix</h1>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-400">
+            Compare 2 or 3 career trajectories side-by-side to evaluate learning curve, salary potential, and your personalized compatibility score.
+          </p>
         </div>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Compare 2 or 3 career trajectories side-by-side to evaluate learning curve, salary potential, and your personalized compatibility score.
-        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={handleExportCsv}
+          leftIcon={<Download className="w-4 h-4" />}
+        >
+          Export Comparison CSV
+        </Button>
       </div>
 
       {/* Comparison Selectors */}
