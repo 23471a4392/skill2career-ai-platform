@@ -1,19 +1,53 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CERTIFICATIONS } from '../data/certifications';
 import { useProfile } from '../context/UserProfileContext';
-import { Award, Search, ExternalLink, CheckCircle2, ShieldCheck, DollarSign, Calendar } from 'lucide-react';
+import { Award, Search, ExternalLink, CheckCircle2, Square, CheckSquare } from 'lucide-react';
 import { Button } from '../components/common/Button';
+import { EmptyState } from '../components/common/EmptyState';
 import { getDifficultyColor } from '../utils/formatters';
+import { safeJsonParse } from '../utils/security';
+
+const CERT_TOPICS_KEY = 's2c_cert_topics';
 
 export const CertificationsPage: React.FC = () => {
   const { profile, toggleCompleteCert } = useProfile();
   const [selectedProvider, setSelectedProvider] = useState<string>('All');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>('All');
   const [search, setSearch] = useState<string>('');
+  const [checkedTopics, setCheckedTopics] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(CERT_TOPICS_KEY);
+      return raw ? safeJsonParse<Record<string, boolean>>(raw, {}) : {};
+    } catch {
+      return {};
+    }
+  });
 
-  const providers = ['All', 'Microsoft', 'Google / Coursera', 'Meta / Coursera', 'Amazon Web Services', 'Linux Foundation / CNCF', 'CompTIA', 'Project Management Institute (PMI)'];
+  const providers = useMemo(
+    () => ['All', ...Array.from(new Set(CERTIFICATIONS.map(c => c.provider)))],
+    []
+  );
+  const difficulties = useMemo(
+    () => ['All', ...Array.from(new Set(CERTIFICATIONS.map(c => c.difficulty)))],
+    []
+  );
+
+  const toggleTopic = (certId: string, topicIndex: number) => {
+    const key = `${certId}:${topicIndex}`;
+    setCheckedTopics(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(CERT_TOPICS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
 
   const filteredCerts = CERTIFICATIONS.filter(cert => {
     if (selectedProvider !== 'All' && cert.provider !== selectedProvider) return false;
+    if (selectedDifficulty !== 'All' && cert.difficulty !== selectedDifficulty) return false;
     if (search.trim() !== '') {
       const q = search.toLowerCase().trim();
       const matchName = cert.name.toLowerCase().includes(q);
@@ -48,13 +82,14 @@ export const CertificationsPage: React.FC = () => {
 
       {/* Filter Bar */}
       <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="relative md:col-span-2">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search certifications"
               placeholder="Search certifications (e.g. AWS, Power BI, Meta, Security+)..."
               className="w-full rounded-xl bg-slate-900 border border-slate-700/80 pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
             />
@@ -63,6 +98,7 @@ export const CertificationsPage: React.FC = () => {
           <div>
             <select
               value={selectedProvider}
+              aria-label="Filter by provider"
               onChange={(e) => setSelectedProvider(e.target.value)}
               className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
             >
@@ -71,10 +107,35 @@ export const CertificationsPage: React.FC = () => {
               ))}
             </select>
           </div>
+
+          <div>
+            <select
+              value={selectedDifficulty}
+              aria-label="Filter by difficulty"
+              onChange={(e) => setSelectedDifficulty(e.target.value)}
+              className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+            >
+              {difficulties.map(d => (
+                <option key={d} value={d}>{d === 'All' ? 'All Levels' : d}</option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       {/* Certification Cards Grid */}
+      {filteredCerts.length === 0 ? (
+        <EmptyState
+          title="No matching certifications"
+          description="Try broadening your provider, difficulty level, or keyword filter."
+          actionLabel="Clear Filters"
+          onAction={() => {
+            setSelectedProvider('All');
+            setSelectedDifficulty('All');
+            setSearch('');
+          }}
+        />
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {filteredCerts.map(cert => {
           const isCompleted = profile.completedCertIds?.includes(cert.id);
@@ -114,14 +175,32 @@ export const CertificationsPage: React.FC = () => {
 
                 {/* Topics Covered */}
                 <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exam Domains & Weights:</p>
-                  <ul className="space-y-1">
-                    {cert.topicsCovered.map((topic, tIdx) => (
-                      <li key={tIdx} className="text-xs text-slate-300 flex items-center gap-1.5">
-                        <span className="text-amber-400 text-xs">•</span>
-                        <span>{topic}</span>
-                      </li>
-                    ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exam Domains & Prep Checklist:</p>
+                    <span className="text-[10px] font-bold text-amber-400">
+                      {cert.topicsCovered.filter((_, tIdx) => checkedTopics[`${cert.id}:${tIdx}`]).length}/{cert.topicsCovered.length} studied
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {cert.topicsCovered.map((topic, tIdx) => {
+                      const done = Boolean(checkedTopics[`${cert.id}:${tIdx}`]);
+                      return (
+                        <li key={tIdx}>
+                          <button
+                            type="button"
+                            onClick={() => toggleTopic(cert.id, tIdx)}
+                            className="w-full text-left text-xs flex items-center gap-2 text-slate-300 hover:text-amber-300 transition"
+                          >
+                            {done ? (
+                              <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            ) : (
+                              <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            )}
+                            <span className={done ? 'line-through text-slate-500' : ''}>{topic}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>
@@ -146,6 +225,7 @@ export const CertificationsPage: React.FC = () => {
           );
         })}
       </div>
+      )}
     </div>
   );
 };
