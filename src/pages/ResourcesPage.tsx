@@ -1,13 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LEARNING_RESOURCES, LANGUAGE_OPTIONS, RESOURCE_TYPE_OPTIONS } from '../data/resources';
 import { useProfile } from '../context/UserProfileContext';
 import { LearningLanguage, LearningResource, ResourceType } from '../types';
 import { ResourceCard } from '../components/resources/ResourceCard';
 import { VideoPreviewModal } from '../components/resources/VideoPreviewModal';
+import { Pagination } from '../components/common/Pagination';
 import { ResourceService } from '../services/resourceService';
 import { BookOpen, Search, Languages, Filter, Bookmark, PlayCircle } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
+
+const RESOURCES_PAGE_SIZE = 9;
 
 export const ResourcesPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -20,6 +23,7 @@ export const ResourcesPage: React.FC = () => {
   const [search, setSearch] = useState<string>(initialSkill);
   const [previewResource, setPreviewResource] = useState<LearningResource | null>(null);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     if (initialSkill) {
@@ -33,6 +37,15 @@ export const ResourcesPage: React.FC = () => {
     difficulty: selectedDifficulty,
     searchQuery: search
   }).filter(r => !showSavedOnly || profile.savedResourceIds.includes(r.id));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedLanguage, selectedType, selectedDifficulty, search, showSavedOnly]);
+
+  const paginatedResources = useMemo(() => {
+    const startIdx = (currentPage - 1) * RESOURCES_PAGE_SIZE;
+    return filteredResources.slice(startIdx, startIdx + RESOURCES_PAGE_SIZE);
+  }, [filteredResources, currentPage]);
 
   const handleLanguageTabClick = (lang: LearningLanguage | 'All') => {
     setSelectedLanguage(lang);
@@ -148,16 +161,27 @@ export const ResourcesPage: React.FC = () => {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResources.map(resource => (
-            <ResourceCard
-              key={resource.id}
-              resource={resource}
-              onPreview={(r) => setPreviewResource(r)}
-              onSaveToggle={toggleSaveResource}
-              isSaved={profile.savedResourceIds.includes(resource.id)}
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedResources.map(resource => (
+              <ResourceCard
+                key={resource.id}
+                resource={resource}
+                onPreview={(r) => setPreviewResource(r)}
+                onSaveToggle={toggleSaveResource}
+                isSaved={profile.savedResourceIds.includes(resource.id)}
+              />
+            ))}
+          </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredResources.length}
+            pageSize={RESOURCES_PAGE_SIZE}
+            onPageChange={(page) => {
+              setCurrentPage(page);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         </div>
       )}
 
