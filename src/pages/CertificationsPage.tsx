@@ -128,7 +128,7 @@ export const CertificationsPage: React.FC = () => {
         <EmptyState
           title="No matching certifications"
           description="Try broadening your provider, difficulty level, or keyword filter."
-          actionLabel="Clear Filters"
+          actionText="Clear Filters"
           onAction={() => {
             setSelectedProvider('All');
             setSelectedDifficulty('All');
