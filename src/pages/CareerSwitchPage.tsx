@@ -3,6 +3,7 @@ import { useProfile } from '../context/UserProfileContext';
 import { CAREERS } from '../data/careers';
 import { CareerEngineService } from '../services/careerEngine';
 import { SkillGapEngineService } from '../services/skillGapEngine';
+import { getBridgeByBackgroundAndTarget } from '../data/careerSwitchMatrix/transitionMatrixRegistry';
 import { 
   Repeat, 
   Sparkles, 
@@ -23,6 +24,7 @@ export const CareerSwitchPage: React.FC = () => {
 
   // Transferable non-zero credit score
   const nonZeroCredit = Math.max(30, Math.round((skillGap.strongSkills.length * 15) + (profile.skills.length * 5) + 20));
+  const matchedBridge = getBridgeByBackgroundAndTarget(profile.highestQualification, selectedTargetId);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -146,6 +148,33 @@ export const CareerSwitchPage: React.FC = () => {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Structured Phased Transition Blueprint */}
+      <div className="p-6 rounded-3xl glass-card border border-slate-800 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-slate-100">{matchedBridge.title}</h3>
+            <p className="text-xs text-slate-400">
+              Estimated Horizon: {matchedBridge.estimatedTransitionMonths} Months • Success Rate {matchedBridge.successRatePercentage}%
+            </p>
+          </div>
+          <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Uplift {matchedBridge.averageSalaryUplift}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {matchedBridge.phases.slice(0, 3).map(phase => (
+            <div key={phase.phaseNumber} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+              <span className="text-[11px] font-bold text-amber-400">
+                Phase {phase.phaseNumber} ({phase.durationWeeks} weeks)
+              </span>
+              <h4 className="text-xs font-bold text-slate-100">{phase.phaseTitle}</h4>
+              <p className="text-[11px] text-slate-400">{phase.practicalMilestone}</p>
+            </div>
+          ))}
         </div>
       </div>
 
