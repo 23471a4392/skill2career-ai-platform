@@ -38,4 +38,22 @@ describe('CertificationsPage', () => {
     expect(raw).toBeTruthy();
     expect(Object.values(JSON.parse(raw as string))).toContain(true);
   });
+
+  it('shows Clear Filters button on empty results and restores certifications when clicked', () => {
+    render(
+      <UserProfileProvider>
+        <CertificationsPage />
+      </UserProfileProvider>
+    );
+
+    const searchInput = screen.getByLabelText('Search certifications');
+    fireEvent.change(searchInput, { target: { value: 'zzzz-nonexistent-cert' } });
+
+    const clearBtn = screen.getByRole('button', { name: 'Clear Filters' });
+    expect(clearBtn).toBeTruthy();
+    fireEvent.click(clearBtn);
+
+    expect((searchInput as HTMLInputElement).value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear Filters' })).toBeNull();
+  });
 });
