@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CAREERS, CAREER_CATEGORIES } from '../data/careers';
 import { useProfile } from '../context/UserProfileContext';
 import { CareerCard } from '../components/career/CareerCard';
 import { Search, Compass, Filter, Bookmark, Sparkles } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
+import { Pagination } from '../components/common/Pagination';
+
+type CareerSortOption = 'match' | 'difficulty' | 'title';
+const CAREERS_PAGE_SIZE = 9;
+const DIFFICULTY_RANK: Record<string, number> = {
+  Entry: 1,
+  Moderate: 2,
+  Challenging: 3,
+  High: 4,
+};
 
 export const CareerExplorerPage: React.FC = () => {
   const { profile, careerMatches, setTargetCareer } = useProfile();
@@ -11,8 +21,14 @@ export const CareerExplorerPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('All');
   const [showBookmarkedOnly, setShowBookmarkedOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<CareerSortOption>('match');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const matchMap = new Map(careerMatches.map(m => [m.careerId, m]));
+  const matchMap = useMemo(() => new Map(careerMatches.map(m => [m.careerId, m])), [careerMatches]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, search, selectedDifficulty, showBookmarkedOnly, sortBy]);
 
   const filteredCareers = CAREERS.filter(career => {
     // Category match
@@ -44,12 +60,24 @@ export const CareerExplorerPage: React.FC = () => {
     return true;
   });
 
-  // Sort by match percentage descending
+  // Sort by selected strategy
   const sortedCareers = [...filteredCareers].sort((a, b) => {
+    if (sortBy === 'title') {
+      return a.title.localeCompare(b.title);
+    }
+    if (sortBy === 'difficulty') {
+      const rankDiff = (DIFFICULTY_RANK[a.difficulty] || 99) - (DIFFICULTY_RANK[b.difficulty] || 99);
+      if (rankDiff !== 0) return rankDiff;
+    }
     const matchA = matchMap.get(a.id)?.matchPercentage || 0;
     const matchB = matchMap.get(b.id)?.matchPercentage || 0;
     return matchB - matchA;
   });
+
+  const paginatedCareers = sortedCareers.slice(
+    (currentPage - 1) * CAREERS_PAGE_SIZE,
+    currentPage * CAREERS_PAGE_SIZE
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -80,7 +108,7 @@ export const CareerExplorerPage: React.FC = () => {
 
       {/* Filter Controls Bar */}
       <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="relative md:col-span-2">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
@@ -88,6 +116,7 @@ export const CareerExplorerPage: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search careers"
               placeholder="Search careers by title, role description, or skill (e.g. Python, SQL, Cloud)..."
               className="w-full rounded-xl bg-slate-900 border border-slate-700/80 pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
             />
@@ -97,6 +126,7 @@ export const CareerExplorerPage: React.FC = () => {
           <div>
             <select
               value={selectedDifficulty}
+              aria-label="Filter by difficulty"
               onChange={(e) => setSelectedDifficulty(e.target.value)}
               className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
             >
@@ -105,6 +135,20 @@ export const CareerExplorerPage: React.FC = () => {
               <option value="Moderate">Moderate</option>
               <option value="Challenging">Challenging</option>
               <option value="High">High Complexity</option>
+            </select>
+          </div>
+
+          {/* Sort selector */}
+          <div>
+            <select
+              value={sortBy}
+              aria-label="Sort careers"
+              onChange={(e) => setSortBy(e.target.value as CareerSortOption)}
+              className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            >
+              <option value="match">Sort: Best Match %</option>
+              <option value="difficulty">Sort: Entry Difficulty First</option>
+              <option value="title">Sort: Alphabetical (A-Z)</option>
             </select>
           </div>
         </div>
@@ -142,16 +186,27 @@ export const CareerExplorerPage: React.FC = () => {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sortedCareers.map((career) => (
-            <CareerCard
-              key={career.id}
-              career={career}
-              matchScore={matchMap.get(career.id)}
-              isTarget={career.id === profile.targetCareerId}
-              onSetTarget={(id) => setTargetCareer(id)}
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedCareers.map((career) => (
+              <CareerCard
+                key={career.id}
+                career={career}
+                matchScore={matchMap.get(career.id)}
+                isTarget={career.id === profile.targetCareerId}
+                onSetTarget={(id) => setTargetCareer(id)}
+              />
+            ))}
+          </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={sortedCareers.length}
+            pageSize={CAREERS_PAGE_SIZE}
+            onPageChange={(page) => {
+              setCurrentPage(page);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         </div>
       )}
     </div>
