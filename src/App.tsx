@@ -7,6 +7,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import { ToastProvider } from './context/ToastContext';
 import { ToastContainer } from './components/common/ToastContainer';
 import { OfflineBanner } from './components/common/OfflineBanner';
+import { RouteTelemetryTracker } from './components/common/RouteTelemetryTracker';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
@@ -51,6 +52,7 @@ export const App: React.FC = () => {
           <NotificationProvider>
             <ToastProvider>
               <Router>
+                <RouteTelemetryTracker />
                 <div className="relative flex flex-col min-h-screen dark:bg-[#090714] bg-[#f8f7fc] dark:text-slate-100 text-[#17112c] selection:bg-purple-500 selection:text-white overflow-x-hidden transition-colors duration-300">
                   <a
                     href="#main-content"
