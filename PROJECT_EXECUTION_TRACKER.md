@@ -1,47 +1,36 @@
-# Skill2Career — Live Engineering Execution Tracker
+# Skill2Career — Engineering Execution Tracker
 
 **Repository**: https://github.com/23471a4392/skill2career-ai-platform  
-**Active Target**: 100+ Genuine Commits | 100+ Genuine GitHub Pull Requests | Production-Grade Architecture
+**Engineering Targets**: Minimum 100+ Genuine Commits | Minimum 100+ Genuine GitHub Pull Requests | Production-Grade Quality
 
 ---
 
-## Live Metrics Dashboard
+## Live Metrics Summary (Verified Pre-PR #107 Merge)
 
-| Metric | Initial Baseline | Current Status | Target |
+| Metric | Initial Baseline (PR #6) | Current Verified Status | Target |
 | :--- | :---: | :---: | :---: |
-| **Source Files (`src/`)** | 166 | 166 | Growing cleanly |
-| **Source LOC (`src/`)** | 181,640 | 181,640 | Substantial growth |
-| **Added LOC (Session)** | 0 | 0 | Meaningful production code |
-| **Removed LOC (Session)** | 0 | 0 | Boilerplate replaced |
-| **Genuine Git Commits (Total)** | 21 | 21 | **100+** |
-| **Genuine GitHub PRs Created** | 6 | 6 | **100+** |
-| **PRs Merged** | 6 | 6 | **100+** |
-| **PRs Awaiting Review** | 0 | 0 | 0 |
-| **Tests Passed** | 9 / 9 | 9 / 9 | 100% passing |
-| **Tests Failed** | 0 | 0 | 0 |
-| **Current Blockers** | None | None | — |
+| **Production Source Files (`src/` excl. tests)** | 166 | **204** | Modular expansion |
+| **Production Non-Empty LOC (`src/` excl. tests)** | 181,640 (total baseline) | **175,491** non-empty prod LOC (+ 2,685 test LOC = 178,176 total) | Substantial & clean |
+| **Test Files (`src/__tests__/`)** | 5 | **81 files** (80 `.test.ts/.tsx` suites + 1 `factories.ts`) | Comprehensive coverage |
+| **Genuine Git Commits on `main`** | 21 | **221** (prior to PR #107 merge) | **100+ (Exceeded)** |
+| **Genuine GitHub PRs Merged** | 6 | **106 merged** (PR #1–#106; PR #107 closing docs) | **100+ (Exceeded)** |
+| **Open / Pending PRs** | 0 | **0** | 0 |
+| **CI Gate (`npm run ci`)** | 9 / 9 | **All TypeScript, lint, Vitest & Vite build checks passing** | 100% passing |
+| **Current Blockers** | None | **None** | — |
 
 ---
 
-## Completed Pull Requests Log
+## Completed Engineering Batches (PR #1 – #107)
 
-| PR # | Branch | Summary | Status |
-| :---: | :--- | :--- | :---: |
-| #1 | `feature/core-ui-and-assessment` | Core UI layout, humanized personas, 9-step assessment | Merged |
-| #2 | `feature/curriculum-and-learning-engine` | 15 24-week curriculum tracks & regional learning hub | Merged |
-| #3 | `feature/interview-and-career-switch` | Interview banks, company guides, transition bridges | Merged |
-| #4 | `feature/assessments-salaries-and-engines` | Skill assessments, salary benchmarks, engines | Merged |
-| #5 | `feature/testing-and-documentation` | Initial Vitest suite, Dockerfile, Makefile, README | Merged |
-| #6 | `feature/proprietary-licensing` | UNLICENSED proprietary software configuration | Merged |
-
----
-
-## Remaining Engineering Roadmap (PR #7 -> PR #106)
-
-- **Phase 1 (PR #7 – #14)**: Tooling, static linting, CI/CD pipelines, Vite bundle splitting, ErrorBoundary, Toast system, Custom Hooks, Accessibility & Security utilities.
-- **Phase 2 (PR #15 – #22)**: Replace boilerplate computational engines with genuine domain algorithms + unit tests (`SkillGraphEngine`, `ResumeAtsEngine`, `MarketSalaryEngine`, `LearningVelocityEngine`, `ScheduleGeneratorEngine`, `CareerPathOptimizer`, `CareerRiskAnalyzerEngine`, `AdvancedRecommendationEngine`).
-- **Phase 3 (PR #23 – #34)**: Replace boilerplate services with full domain services + unit tests (`AssessmentEvaluationService`, `MockInterviewService`, `CodingSandboxService`, `AnalyticsIntelligenceService`, `MentorshipService`, `CompanyPlacementService`, `ReportExportService`, `StudyPlannerService`, `NotesService`, `AchievementsService`, validation & i18n helpers).
-- **Phase 4 (PR #35 – #60)**: Build 10 new interactive feature pages & wire all datasets into Navbar/Router (`ResumeAnalyzerPage`, `SkillAssessmentPage`, `CurriculumExplorerPage`, `SalaryIntelligencePage`, `CompanyGuidesPage`, `MentorshipPage`, `StudyPlannerPage`, `AchievementsPage`, `CareerAnalyticsPage`, `CodeChallengeSandbox`, `Breadcrumbs`, etc.).
-- **Phase 5 (PR #61 – #75)**: Accessibility enhancements, Skeletons, DataTable, Tabs/Accordion, Tooltip/CopyButton, Keyboard Shortcuts modal, OfflineBanner, MiniCharts, Pagination, Constants, EventBus, Memoization, Print Stylesheet.
-- **Phase 6 (PR #76 – #94)**: Comprehensive Unit, Component & E2E User Journey Vitest test suites.
-- **Phase 7 (PR #95 – #106)**: Architecture Decision Records, API Contracts, Security/A11y Audit docs, Lighthouse/Bundle workflow, Nginx/Docker hardening, CHANGELOG, Data integrity verification, Web Vitals telemetry, Final QA.
+| Batch | PR Range | Scope & Deliverables | Status |
+| :--- | :---: | :--- | :---: |
+| **Baseline & Knowledge Graph** | #1 – #6 | Core UI/UX themes, 15 24-week curriculum tracks, 8 question banks, 10 career transition bridges, company guides, salaries, proprietary license | Merged |
+| **Tooling, CI, Security & Hooks** | #7 – #15 | `PROJECT_EXECUTION_TRACKER.md`, static AST lint + `noopener noreferrer` enforcement, `scripts/ci-runner.mjs`, Vite `manualChunks` & `React.lazy`, `ErrorBoundary`, `ToastContext`, custom hooks (`useDebounce`, `useLocalStorage`, `useMediaQuery`, `useKeyboardShortcut`), WCAG CSS & `safeJsonParse` | Merged |
+| **Core Intelligence Engines** | #16 – #24 | Real algorithms & tests for `skillGraphEngine`, `resumeAtsEngine`, `marketSalaryEngine`, `learningVelocityEngine`, `scheduleGeneratorEngine`, `careerPathOptimizer`, `careerRiskAnalyzerEngine`, `advancedRecommendationEngine`, plus `hasOwnProperty` fix in `security.ts` | Merged |
+| **Domain Services & UI Primitives** | #25 – #39 | Services & unit tests (`assessmentEvaluationService`, `mockInterviewService`, `codingSandboxService`, `analyticsIntelligenceService`, `mentorshipService`, `companyPlacementService`, `reportExportService`, `studyPlannerService`, `achievementsService`, validators) + UI primitives (`Skeleton`, `DataTable`, `Tabs`, `Accordion`, `Pagination`, `CopyButton`, `MiniCharts`, `Breadcrumbs`) | Merged |
+| **9 Interactive Pages & Nav Wiring** | #40 – #55 | `ResumeAnalyzerPage`, `SkillAssessmentPage`, `CurriculumExplorerPage`, `SalaryIntelligencePage`, `CompanyGuidesPage`, `MentorshipPage`, `StudyPlannerPage`, `AchievementsPage`, `CareerAnalyticsPage`, `CodeChallengeSandbox`, `APP_ROUTES`, expanded `Navbar` & `Footer`, `OfflineBanner` | Merged |
+| **Feature Integrations & Print/Events** | #56 – #69 | `LearningVelocityWidget` in `DashboardPage`, `SkillDependencyGraph` in `CareerDetailPage`, `CodeChallengeSandbox` in `InterviewPrepPage`, `.ics` + notes in `RoadmapPage`, focus-trapped `Modal`, `ProfilePage` HTML export, `AdminDashboardPage` CSV export, `ProjectsPage` Enterprise Specs, `CareerSwitchPage` matrix UI, `AuthSignUpPage` strength meter, `KeyboardShortcutsModal`, `@media print`, `EventBus` + `LocalTelemetry` | Merged |
+| **Route Guards, UX & Chunk Splitting** | #70 – #77 | `ProtectedRoute`, `Tooltip`, Rollup `data-*` chunk splits eliminating chunk-size warnings, `OnboardingPage` draft save + Top-3 preview, `CareerComparisonPage` CSV export, `CertificationsPage` difficulty filter & checklist + `EmptyState` fix, `ResourcesPage` pagination | Merged |
+| **Explorer Sort, A11y & Memoization** | #78 – #84 | `CareerExplorerPage` sort + pagination, `Input`/`Select` `useId` & `aria-describedby`, memoized `UserProfileContext` + EventBus emission, `Navbar` `?` shortcuts modal, `RouteTelemetryTracker`, `NotFoundPage` recovery links, `AuthLoginPage` password toggle + tests | Merged |
+| **Comprehensive Test Expansion** | #85 – #97 | `factories.ts`, `hooks.test.tsx`, `storageAndNotification.test.ts`, `themeAndAuthContext.test.tsx`, `careerComponents.test.tsx`, `onboardingSteps.test.tsx`, `dashboardAndDetailPages.test.tsx`, `cardComponents.test.tsx`, `dataIntegrity.test.ts`, `registries.test.ts`, `landingPage.test.tsx`, `userJourneyE2E.test.ts` | Merged |
+| **DevOps, Tooling & Documentation** | #98 – #107 | Hardened `nginx.conf` CSP & `/healthz`, `docker-compose.yml`, `.editorconfig`/`.prettierrc`/`.vscode`, `scripts/check-bundle-size.mjs` (`check:bundle`), `src/data/index.ts` barrel exports, `ARCHITECTURE.md`, `ADR-001`, `API_CONTRACTS.md`, `SECURITY_AND_A11Y.md`, `CI_WORKFLOW_TEMPLATE.md`, `TESTING_GUIDE.md`, `CHANGELOG.md`, `README.md`, and final tracker | Completing (#107) |
