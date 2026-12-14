@@ -71,7 +71,7 @@ describe('Domain Card Components Suite', () => {
       skillsCovered: ['SQL', 'PostgreSQL'],
       estimatedHours: 8,
       difficulty: 'Intermediate',
-      status: 'Pending',
+      status: 'Not Started',
       prerequisites: ['Basic SQL'],
       suggestedResourceIds: [LEARNING_RESOURCES[0].id],
       practiceTask: 'Write 10 cohort retention SQL queries.',
