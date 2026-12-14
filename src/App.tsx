@@ -94,7 +94,7 @@ export const App: React.FC = () => {
                           <Route path={APP_ROUTES.ADMIN} element={<AdminDashboardPage />} />
                           <Route path={APP_ROUTES.LOGIN} element={<AuthLoginPage />} />
                           <Route path={APP_ROUTES.SIGNUP} element={<AuthSignUpPage />} />
-                          <Route path={APP_ROUTES.FORGOT_PASSWORD} element={<AuthForgotPasswordPage />} />
+                          <Route path={APP_ROUTES.ACCOUNT_RECOVERY} element={<AuthForgotPasswordPage />} />
                           <Route path="*" element={<NotFoundPage />} />
                         </Routes>
                       </Suspense>
