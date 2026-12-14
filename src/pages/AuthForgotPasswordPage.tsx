@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, Mail, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/common/Button';
@@ -8,13 +8,16 @@ export const AuthForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const emailId = useId();
+  const errorId = useId();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateEmail(email)) {
+    if (!validateEmail(email.trim())) {
       setError('Please enter a valid email address.');
       return;
     }
+    setEmail(email.trim());
     setSubmitted(true);
   };
 
@@ -43,15 +46,18 @@ export const AuthForgotPasswordPage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <p className="text-xs text-rose-400">{error}</p>}
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {error && <p id={errorId} role="alert" className="text-xs text-rose-400">{error}</p>}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Email Address</label>
+              <label htmlFor={emailId} className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
                 <input
+                  id={emailId}
                   type="email"
                   value={email}
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                   placeholder="you@example.com"
                   className="w-full rounded-xl bg-slate-900 border border-slate-700 pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
