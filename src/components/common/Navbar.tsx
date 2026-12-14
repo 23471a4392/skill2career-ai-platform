@@ -29,12 +29,14 @@ import {
   Users,
   Trophy,
   Calendar,
-  BookOpenCheck
+  BookOpenCheck,
+  Keyboard
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useProfile } from '../../context/UserProfileContext';
 import { NotificationDropdown } from './NotificationDropdown';
 import { GlobalSearchModal } from './GlobalSearchModal';
+import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { LANGUAGE_OPTIONS } from '../../data/resources';
 import { LearningLanguage } from '../../types';
 import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
@@ -48,6 +50,7 @@ export const Navbar: React.FC = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [exploreMenuOpen, setExploreMenuOpen] = useState(false);
   const [practiceMenuOpen, setPracticeMenuOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   const { isAuthenticated, logout, switchDemoUser } = useAuth();
   const { profile, setPreferredLanguage } = useProfile();
@@ -61,11 +64,16 @@ export const Navbar: React.FC = () => {
     setSearchOpen(prev => !prev);
   });
 
+  useKeyboardShortcut({ key: '?' }, () => {
+    setShortcutsOpen(prev => !prev);
+  });
+
   useKeyboardShortcut({ key: 'Escape', ignoreInputs: false }, () => {
     setExploreMenuOpen(false);
     setPracticeMenuOpen(false);
     setUserMenuOpen(false);
     setMobileMenuOpen(false);
+    setShortcutsOpen(false);
   });
 
   // Close dropdowns on outside click
@@ -377,6 +385,17 @@ export const Navbar: React.FC = () => {
                 <kbd className="hidden md:inline px-1.5 py-0.5 text-[10px] dark:bg-slate-900 bg-slate-100 border dark:border-slate-700 border-slate-300 rounded font-mono">⌘K</kbd>
               </button>
 
+              {/* Keyboard Shortcuts Help */}
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(true)}
+                aria-label="Keyboard Shortcuts"
+                title="Keyboard Shortcuts (?)"
+                className="hidden sm:inline-flex p-2 rounded-xl text-xs font-semibold dark:text-slate-400 text-slate-600 dark:hover:text-white hover:text-slate-900 dark:hover:bg-slate-800 hover:bg-slate-100 border dark:border-slate-800 border-slate-200 transition items-center justify-center"
+              >
+                <Keyboard className="w-4 h-4" />
+              </button>
+
               {/* Language Selector */}
               <div className="relative hidden sm:flex items-center">
                 <Languages className="w-3.5 h-3.5 absolute left-2.5 text-slate-400 pointer-events-none" />
@@ -629,6 +648,9 @@ export const Navbar: React.FC = () => {
 
       {/* Global Search Modal */}
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {/* Keyboard Shortcuts Modal */}
+      <KeyboardShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </>
   );
 };
