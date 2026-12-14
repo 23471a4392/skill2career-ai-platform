@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { CareerMatchScore, JobReadinessBreakdown, LearningLanguage, SkillGapAnalysis, UserProfile, UserSkill } from '../types';
 import { StorageService } from '../services/storageService';
 import { CareerEngineService } from '../services/careerEngine';
 import { SkillGapEngineService } from '../services/skillGapEngine';
 import { ReadinessEngineService } from '../services/readinessEngine';
 import { NotificationService } from '../services/notificationService';
+import { eventBus } from '../utils/eventBus';
 
 interface UserProfileContextType {
   profile: UserProfile;
@@ -35,19 +36,23 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
     StorageService.saveProfile(profile);
   }, [profile]);
 
-  // Derived state calculations
-  const careerMatches = CareerEngineService.calculateAllMatches(profile);
-  const currentSkillGap = SkillGapEngineService.analyzeSkillGap(profile, profile.targetCareerId || 'data-analyst');
-  const jobReadiness = ReadinessEngineService.calculateJobReadiness(profile, profile.targetCareerId || 'data-analyst');
+  // Derived state calculations (memoized per profile snapshot)
+  const careerMatches = useMemo(() => CareerEngineService.calculateAllMatches(profile), [profile]);
+  const targetCareerId = profile.targetCareerId || 'data-analyst';
+  const currentSkillGap = useMemo(
+    () => SkillGapEngineService.analyzeSkillGap(profile, targetCareerId),
+    [profile, targetCareerId]
+  );
+  const jobReadiness = useMemo(
+    () => ReadinessEngineService.calculateJobReadiness(profile, targetCareerId),
+    [profile, targetCareerId]
+  );
 
-  const updateProfile = (partial: Partial<UserProfile>) => {
-    setProfile(prev => {
-      const updated = { ...prev, ...partial };
-      return updated;
-    });
-  };
+  const updateProfile = useCallback((partial: Partial<UserProfile>) => {
+    setProfile(prev => ({ ...prev, ...partial }));
+  }, []);
 
-  const updateSkill = (skillName: string, proficiency: UserSkill['proficiency'], category: string = 'General') => {
+  const updateSkill = useCallback((skillName: string, proficiency: UserSkill['proficiency'], category: string = 'General') => {
     setProfile(prev => {
       const existingIdx = prev.skills.findIndex(s => s.name.toLowerCase() === skillName.toLowerCase());
       let updatedSkills: UserSkill[];
@@ -59,44 +64,48 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
       return { ...prev, skills: updatedSkills };
     });
-  };
+  }, []);
 
-  const removeSkill = (skillName: string) => {
+  const removeSkill = useCallback((skillName: string) => {
     setProfile(prev => ({
       ...prev,
       skills: prev.skills.filter(s => s.name.toLowerCase() !== skillName.toLowerCase())
     }));
-  };
+  }, []);
 
-  const setTargetCareer = (careerId: string) => {
-    setProfile(prev => ({
-      ...prev,
-      targetCareerId: careerId
-    }));
-    NotificationService.addNotification({
-      userId: profile.id,
-      title: 'Target Career Updated 🎯',
-      message: `Your learning navigator is now aligned with your new target career goals.`,
-      type: 'career',
-      actionUrl: `/careers/${careerId}`
+  const setTargetCareer = useCallback((careerId: string) => {
+    setProfile(prev => {
+      NotificationService.addNotification({
+        userId: prev.id,
+        title: 'Target Career Updated 🎯',
+        message: `Your learning navigator is now aligned with your new target career goals.`,
+        type: 'career',
+        actionUrl: `/careers/${careerId}`
+      });
+      return {
+        ...prev,
+        targetCareerId: careerId
+      };
     });
-  };
+  }, []);
 
-  const setPreferredLanguage = (lang: LearningLanguage) => {
-    setProfile(prev => ({
-      ...prev,
-      preferredLanguage: lang
-    }));
-    NotificationService.addNotification({
-      userId: profile.id,
-      title: 'Language Updated 🌐',
-      message: `Course and YouTube video recommendations updated to ${lang}.`,
-      type: 'system',
-      actionUrl: '/resources'
+  const setPreferredLanguage = useCallback((lang: LearningLanguage) => {
+    setProfile(prev => {
+      NotificationService.addNotification({
+        userId: prev.id,
+        title: 'Language Updated 🌐',
+        message: `Course and YouTube video recommendations updated to ${lang}.`,
+        type: 'system',
+        actionUrl: '/resources'
+      });
+      return {
+        ...prev,
+        preferredLanguage: lang
+      };
     });
-  };
+  }, []);
 
-  const toggleBookmarkCareer = (careerId: string) => {
+  const toggleBookmarkCareer = useCallback((careerId: string) => {
     setProfile(prev => {
       const isBookmarked = prev.bookmarkedCareerIds.includes(careerId);
       const updated = isBookmarked
@@ -104,9 +113,9 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
         : [...prev.bookmarkedCareerIds, careerId];
       return { ...prev, bookmarkedCareerIds: updated };
     });
-  };
+  }, []);
 
-  const toggleSaveResource = (resourceId: string) => {
+  const toggleSaveResource = useCallback((resourceId: string) => {
     setProfile(prev => {
       const isSaved = prev.savedResourceIds.includes(resourceId);
       const updated = isSaved
@@ -114,42 +123,48 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
         : [...prev.savedResourceIds, resourceId];
       return { ...prev, savedResourceIds: updated };
     });
-  };
+  }, []);
 
-  const toggleCompleteRoadmapTask = (taskId: string) => {
+  const toggleCompleteRoadmapTask = useCallback((taskId: string) => {
     setProfile(prev => {
       const isCompleted = prev.completedRoadmapTaskIds?.includes(taskId);
       const updated = isCompleted
         ? prev.completedRoadmapTaskIds.filter(id => id !== taskId)
         : [...(prev.completedRoadmapTaskIds || []), taskId];
-      
+
+      if (!isCompleted) {
+        eventBus.emit('roadmap:completed', { taskId, careerId: prev.targetCareerId || 'data-analyst' });
+        NotificationService.addNotification({
+          userId: prev.id,
+          title: 'Roadmap Milestone Completed',
+          message: `Great job! Your job readiness score has increased. Keep up the momentum!`,
+          type: 'milestone',
+          actionUrl: '/roadmap'
+        });
+      }
+
       return {
         ...prev,
         completedRoadmapTaskIds: updated,
         streakDays: prev.streakDays + (isCompleted ? 0 : 1)
       };
     });
+  }, []);
 
-    NotificationService.addNotification({
-      userId: profile.id,
-      title: 'Roadmap Milestone Completed',
-      message: `Great job! Your job readiness score has increased. Keep up the momentum!`,
-      type: 'milestone',
-      actionUrl: '/roadmap'
-    });
-  };
-
-  const toggleCompleteProject = (projectId: string) => {
+  const toggleCompleteProject = useCallback((projectId: string) => {
     setProfile(prev => {
       const isCompleted = prev.completedProjectIds?.includes(projectId);
       const updated = isCompleted
         ? prev.completedProjectIds.filter(id => id !== projectId)
         : [...(prev.completedProjectIds || []), projectId];
+      if (!isCompleted) {
+        eventBus.emit('project:completed', { projectId });
+      }
       return { ...prev, completedProjectIds: updated };
     });
-  };
+  }, []);
 
-  const toggleCompleteCert = (certId: string) => {
+  const toggleCompleteCert = useCallback((certId: string) => {
     setProfile(prev => {
       const isCompleted = prev.completedCertIds?.includes(certId);
       const updated = isCompleted
@@ -157,9 +172,9 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
         : [...(prev.completedCertIds || []), certId];
       return { ...prev, completedCertIds: updated };
     });
-  };
+  }, []);
 
-  const toggleCompleteInterviewQuestion = (questionId: string) => {
+  const toggleCompleteInterviewQuestion = useCallback((questionId: string) => {
     setProfile(prev => {
       const isCompleted = prev.completedInterviewQuestionIds?.includes(questionId);
       const updated = isCompleted
@@ -167,39 +182,57 @@ export const UserProfileProvider: React.FC<{ children: React.ReactNode }> = ({ c
         : [...(prev.completedInterviewQuestionIds || []), questionId];
       return { ...prev, completedInterviewQuestionIds: updated };
     });
-  };
+  }, []);
 
-  const exportProfile = () => {
+  const exportProfile = useCallback(() => {
     StorageService.exportProfileJSON(profile);
-  };
+  }, [profile]);
 
-  const resetProfileToDemo = (role: 'student' | 'switcher' | 'professional') => {
+  const resetProfileToDemo = useCallback((role: 'student' | 'switcher' | 'professional') => {
     const updated = StorageService.resetToDemo(role);
     setProfile(updated);
-  };
+  }, []);
+
+  const contextValue = useMemo<UserProfileContextType>(() => ({
+    profile,
+    updateProfile,
+    updateSkill,
+    removeSkill,
+    setTargetCareer,
+    setPreferredLanguage,
+    toggleBookmarkCareer,
+    toggleSaveResource,
+    toggleCompleteRoadmapTask,
+    toggleCompleteProject,
+    toggleCompleteCert,
+    toggleCompleteInterviewQuestion,
+    careerMatches,
+    currentSkillGap,
+    jobReadiness,
+    exportProfile,
+    resetProfileToDemo
+  }), [
+    profile,
+    updateProfile,
+    updateSkill,
+    removeSkill,
+    setTargetCareer,
+    setPreferredLanguage,
+    toggleBookmarkCareer,
+    toggleSaveResource,
+    toggleCompleteRoadmapTask,
+    toggleCompleteProject,
+    toggleCompleteCert,
+    toggleCompleteInterviewQuestion,
+    careerMatches,
+    currentSkillGap,
+    jobReadiness,
+    exportProfile,
+    resetProfileToDemo
+  ]);
 
   return (
-    <UserProfileContext.Provider
-      value={{
-        profile,
-        updateProfile,
-        updateSkill,
-        removeSkill,
-        setTargetCareer,
-        setPreferredLanguage,
-        toggleBookmarkCareer,
-        toggleSaveResource,
-        toggleCompleteRoadmapTask,
-        toggleCompleteProject,
-        toggleCompleteCert,
-        toggleCompleteInterviewQuestion,
-        careerMatches,
-        currentSkillGap,
-        jobReadiness,
-        exportProfile,
-        resetProfileToDemo
-      }}
-    >
+    <UserProfileContext.Provider value={contextValue}>
       {children}
     </UserProfileContext.Provider>
   );
