@@ -24,5 +24,5 @@ export const APP_ROUTES = {
   ADMIN: '/admin',
   LOGIN: '/auth/login',
   SIGNUP: '/auth/signup',
-  FORGOT_PASSWORD: '/auth/forgot-password',
+  ACCOUNT_RECOVERY: '/auth/forgot-password',
 } as const;
