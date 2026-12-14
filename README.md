@@ -32,13 +32,19 @@ npm install
 # 2. Start development server
 npm run dev
 
-# 3. Run unit test suite
+# 3. Run unit & integration test suite
 npm test
 
-# 4. Production build check
+# 4. Run full local CI quality gate (tsc + lint + vitest + vite build)
+npm run ci
+
+# 5. Verify production JS chunk budgets
+npm run check:bundle
+
+# 6. Production build check
 npm run build
 
-# 5. Local production preview
+# 7. Local production preview
 npm run preview
 ```
 
@@ -47,13 +53,14 @@ The application will be accessible at:
 
 ---
 
-### Option 3: Docker Deployment
+### Option 3: Docker & Docker Compose Deployment
 
 ```bash
-# Build the Docker container
-docker build -t skill2career:latest .
+# Launch Nginx production container with /healthz healthcheck
+docker compose up -d --build
 
-# Run container on port 8080
+# Or run standalone multi-stage container
+docker build -t skill2career:latest .
 docker run -d -p 8080:80 --name skill2career-app skill2career:latest
 ```
 
@@ -131,8 +138,20 @@ Skill2Career/
 │   │   ├── InterviewPrepPage.tsx
 │   │   ├── CareerSwitchPage.tsx
 │   │   ├── CareerComparisonPage.tsx
-│   │   └── AdminAnalyticsPage.tsx
-│   └── __tests__/              # Automated test suites
+│   │   ├── ResumeAnalyzerPage.tsx
+│   │   ├── SkillAssessmentPage.tsx
+│   │   ├── CurriculumExplorerPage.tsx
+│   │   ├── SalaryIntelligencePage.tsx
+│   │   ├── CompanyGuidesPage.tsx
+│   │   ├── MentorshipPage.tsx
+│   │   ├── StudyPlannerPage.tsx
+│   │   ├── AchievementsPage.tsx
+│   │   ├── CareerAnalyticsPage.tsx
+│   │   └── AdminDashboardPage.tsx
+│   └── __tests__/              # 80+ Vitest unit, component & E2E suites
+├── docs/                       # Architecture, ADR-001, API, Security & Testing docs
+├── nginx.conf                  # Production Nginx security headers & SPA routing
+└── CHANGELOG.md                # Release history (v1.0.0 -> v2.0.0)
 ```
 
 ---
@@ -152,12 +171,20 @@ Skill2Career/
 Skill2Career maintains strict test coverage and static analysis verification:
 
 ```bash
-# Run test suite
-npx vitest run
+# Full quality gate (TypeScript, static lint, Vitest, Vite production build)
+npm run ci
 
-# Run TypeScript typechecker
-npx tsc --noEmit
+# Verify chunk sizes stay within budget
+npm run check:bundle
 ```
+
+For architectural decisions, API contracts, security controls, and test conventions, see:
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/ADR-001-deterministic-scoring.md`](docs/ADR-001-deterministic-scoring.md)
+- [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)
+- [`docs/SECURITY_AND_A11Y.md`](docs/SECURITY_AND_A11Y.md)
+- [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md)
+- [`docs/CI_WORKFLOW_TEMPLATE.md`](docs/CI_WORKFLOW_TEMPLATE.md)
 
 All test suites verify:
 - Deterministic career recommendation formulas
